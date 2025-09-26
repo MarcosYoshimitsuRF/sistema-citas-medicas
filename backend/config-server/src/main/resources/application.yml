@@ -1,0 +1,20 @@
+server:
+  port: 8888
+
+spring:
+  application:
+    name: config-server
+  cloud:
+    config:
+      server:
+        git:
+          uri: https://github.com/MarcosYoshimitsuRF/config-repo.git # �IMPORTANTE! Cambia esta URL
+          default-label: main
+          # En caso de que tu repositorio sea privado, descomenta y usa estas l�neas:
+          # username: tu-usuario-github
+          # password: '{cipher}tu-token-de-acceso-cifrado'
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
