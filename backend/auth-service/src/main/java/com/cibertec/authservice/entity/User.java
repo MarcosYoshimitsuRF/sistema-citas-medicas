@@ -20,7 +20,7 @@ public class User {
     private Integer id;
 
     @Column(length = 50, unique = true, nullable = false)
-    private String usaername;
+    private String username;
 
     @Column(nullable = false)
     private String password;
@@ -35,6 +35,9 @@ public class User {
     private String email;
 
     private boolean enabled;
+    private boolean accountNonExpired;
+    private boolean accountNonLocked;
+    private boolean credentialsNonExpired;
 
     @ManyToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     @JoinTable(
