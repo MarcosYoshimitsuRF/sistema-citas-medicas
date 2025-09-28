@@ -80,7 +80,7 @@ public class UserRepositoryTests {
     @Test
     @DisplayName("Test para eliminar un usuario")
     void testDeleteUser() {
-        // Arrange: guardar un usuario primero
+        // Arrange
         User savedUser = userRepository.save(testUser);
 
         // Act
