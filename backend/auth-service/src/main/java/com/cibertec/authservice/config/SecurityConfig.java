@@ -32,7 +32,6 @@ public class SecurityConfig {
                 .build();
     }
 
-    // AÑADIR ESTE BEAN
     @Bean
     public AuthenticationManager authenticationManager(AuthenticationConfiguration authenticationConfiguration) throws Exception {
         return authenticationConfiguration.getAuthenticationManager();
