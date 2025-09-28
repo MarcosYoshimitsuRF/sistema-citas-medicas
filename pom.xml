@@ -16,6 +16,7 @@
         <module>backend/api-gateway</module>
         <module>backend/auth-service</module>
         <module>backend/catalog-service</module> 
+        <module>backend/appointment-service</module>
     </modules>
 
 </project>
