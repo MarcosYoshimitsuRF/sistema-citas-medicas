@@ -15,7 +15,7 @@ public class AppointmentEventConsumer {
     @RabbitListener(queues = QUEUE_NAME)
     public void consumeMessage(String message) {
         LOGGER.info(String.format("Mensaje recibido de la cola '%s': %s", QUEUE_NAME, message));
-        // Aquí podriamos añadir una lógica para enviar un correo de confirmación al paciente.
+        // si da tiempo añadir una lógica para enviar un correo de confirmación al paciente.
         // Por ejemplo: emailService.sendConfirmationEmail(message);
     }
 }

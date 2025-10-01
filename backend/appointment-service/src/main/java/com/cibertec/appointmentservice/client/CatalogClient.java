@@ -13,7 +13,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
-@FeignClient(name = "catalog-service")
+@FeignClient(name = "CATALOG-SERVICE")
 public interface CatalogClient {
 
     @Retry(name = "catalog")
