@@ -32,12 +32,20 @@ public class ScheduleController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    @GetMapping("/doctor/{doctorId}")
+    // Versión original que devolvía 204 No Content si la lista estaba vacía
+    /*@GetMapping("/doctor/{doctorId}")
     public ResponseEntity<List<Schedule>> listByDoctorId(@PathVariable("doctorId") Integer doctorId) {
         List<Schedule> schedules = scheduleService.findByDoctorId(doctorId);
         if (schedules.isEmpty()) {
             return ResponseEntity.noContent().build();
         }
+        return ResponseEntity.ok(schedules);
+    }*/
+
+    // Modificación para devolver siempre la lista, incluso si está vacía
+    @GetMapping("/doctor/{doctorId}")
+    public ResponseEntity<List<Schedule>> listByDoctorId(@PathVariable("doctorId") Integer doctorId) {
+        List<Schedule> schedules = scheduleService.findByDoctorId(doctorId);
         return ResponseEntity.ok(schedules);
     }
 
