@@ -10,6 +10,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import com.cibertec.authservice.service.KafkaProducerService;
+
 
 import java.util.Optional;
 import java.util.Set;
@@ -19,17 +21,12 @@ public class UserServiceImpl implements UserService {
 
     @Autowired
     private UserRepository userRepository;
-
     @Autowired
     private RoleRepository roleRepository;
-
     @Autowired
     private PasswordEncoder passwordEncoder;
-
     @Autowired
-    private KafkaTemplate<String, String> kafkaTemplate;
-
-    private static final String USER_REGISTRATION_TOPIC = "user-registration-topic";
+    private KafkaProducerService kafkaProducerService; // <-- CAMBIAR KafkaTemplate por este servicio
 
     @Override
     public User save(User user) {
@@ -51,9 +48,9 @@ public class UserServiceImpl implements UserService {
 
         User newUser = userRepository.save(user);
 
-        // Enviamos evento de auditoría a Kafka
+        // Llamamos al nuevo servicio asíncrono
         String auditMessage = String.format("Nuevo usuario registrado: ID=%d, Username=%s", newUser.getId(), newUser.getUsername());
-        kafkaTemplate.send(USER_REGISTRATION_TOPIC, auditMessage);
+        kafkaProducerService.sendUserRegistrationEvent(auditMessage); // <-- USAR EL NUEVO SERVICIO
 
         return newUser;
     }

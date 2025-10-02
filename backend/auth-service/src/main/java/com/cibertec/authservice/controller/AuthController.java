@@ -1,16 +1,12 @@
 package com.cibertec.authservice.controller;
 
-// Importaciones para DTOs y Entidades
 import com.cibertec.authservice.dto.AuthResponse;
 import com.cibertec.authservice.dto.LoginRequest;
 import com.cibertec.authservice.entity.User;
 
-// Importaciones para Servicios
 import com.cibertec.authservice.service.JwtService;
 import com.cibertec.authservice.service.UserService;
 
-// Importaciones de Spring Framework
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -27,14 +23,15 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/auth")
 public class AuthController {
 
-    @Autowired
-    private UserService userService;
+    private final UserService userService;
+    private final AuthenticationManager authenticationManager;
+    private final JwtService jwtService;
 
-    @Autowired
-    private AuthenticationManager authenticationManager;
-
-    @Autowired
-    private JwtService jwtService;
+    public AuthController(UserService userService, AuthenticationManager authenticationManager, JwtService jwtService) {
+        this.userService = userService;
+        this.authenticationManager = authenticationManager;
+        this.jwtService = jwtService;
+    }
 
     @PostMapping("/register")
     public ResponseEntity<User> register(@RequestBody User user) {
