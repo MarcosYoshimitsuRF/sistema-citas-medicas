@@ -18,7 +18,7 @@ export const routes: Routes = [
         path: 'login', 
         component: LoginComponent 
     },
-    // Aquí añadiremos más rutas en el futuro (ej. /register, /patient-dashboard, etc.)
+    // Aquí añadiremos más rutas  (/register, /patient-dashboard, etc.)
     {
         path: 'register',
         component: RegisterComponent
@@ -26,14 +26,14 @@ export const routes: Routes = [
 
     {
         path: 'patient-dashboard',
-        component: PatientLayoutComponent, // 3. Carga el Layout como componente principal de la ruta
-        canActivate: [authGuard],         // 4. Protege el layout y todas sus rutas hijas
-        children: [                       // 5. Define las rutas hijas que se renderizarán dentro del layout
+        component: PatientLayoutComponent, //  Cargamos el Layout como componente principal de la ruta
+        canActivate: [authGuard],         // Protege el layout y todas sus rutas hijas
+        children: [                       // aca definimos las rutas hijas que se renderizarán dentro del layout
             { 
-                path: '', // Coincide con /patient-dashboard
+                path: '', 
                 component: PatientDashboardComponent 
             }
-            // Aquí añadiremos más rutas hijas en el futuro (ej. 'new-appointment')
+            // Aquí añadiremos más rutas hijas  ( 'new-appointment')
         ]
     }
 ];
