@@ -4,6 +4,7 @@ import { RegisterComponent } from './features/auth/register/register.component';
 import { authGuard } from './core/guards/auth.guard';
 import { PatientLayoutComponent } from './features/patient/patient-layout/patient-layout.component';
 import { PatientDashboardComponent } from './features/patient/patient-dashboard/patient-dashboard.component';
+import { SearchDoctorsComponent } from './features/patient/new-appointment-flow/search-doctors/search-doctors.component';
 
 
 export const routes: Routes = [
@@ -32,8 +33,12 @@ export const routes: Routes = [
             { 
                 path: '', 
                 component: PatientDashboardComponent 
-            }
+            },
             // Aquí añadiremos más rutas hijas  ( 'new-appointment')
+            {
+                path: 'new-appointment', 
+                component: SearchDoctorsComponent
+            }
         ]
     }
 ];

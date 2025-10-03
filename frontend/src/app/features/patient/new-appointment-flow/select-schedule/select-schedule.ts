@@ -1,12 +1,12 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
 @Component({
-  selector: 'app-search-doctors',
+  selector: 'app-select-schedule',
   imports: [],
-  templateUrl: './search-doctors.html',
-  styleUrl: './search-doctors.css',
+  templateUrl: './select-schedule.html',
+  styleUrl: './select-schedule.css',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class SearchDoctors {
+export class SelectSchedule {
 
 }
