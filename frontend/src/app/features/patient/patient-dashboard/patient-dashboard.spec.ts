@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { PatientDashboard } from './patient-dashboard';
+import { PatientDashboard } from './patient-dashboard.component';
 
 describe('PatientDashboard', () => {
   let component: PatientDashboard;

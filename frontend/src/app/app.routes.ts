@@ -3,7 +3,7 @@ import { LoginComponent } from './features/auth/login/login.component';
 import { RegisterComponent } from './features/auth/register/register.component'; 
 import { authGuard } from './core/guards/auth.guard';
 import { PatientLayoutComponent } from './features/patient/patient-layout/patient-layout.component';
-import { PatientDashboardComponent } from './features/patient/patient-dashboard/patient-dashboard';
+import { PatientDashboardComponent } from './features/patient/patient-dashboard/patient-dashboard.component';
 
 
 export const routes: Routes = [

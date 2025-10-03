@@ -7,8 +7,9 @@
       </a>
     </div>
 
-    <div class="profile-container">
-      <span class="user-name">Bienvenido, [Nombre Paciente]</span>
+    <div *ngIf="userName" class="profile-container">
+
+      <span class="user-name">Bienvenido, {{ userName }}</span>
       
       <div class="dropdown" [class.active]="isDropdownOpen">
         

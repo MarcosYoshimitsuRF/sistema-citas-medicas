@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
 import { AuthResponse } from '../../shared/models/auth.model'; // Crearemos este modelo más tarde
+import { jwtDecode } from 'jwt-decode';
 
 @Injectable({
   providedIn: 'root'
@@ -69,5 +70,22 @@ export class AuthService {
    */
   isLoggedIn(): boolean {
     return this.getToken() !== null;
+  }
+
+  /**
+   * Decodifica el token JWT almacenado para obtener los detalles del usuario.
+   * @returns El payload del token como un objeto, o null si no hay token.
+   */
+  getUserDetails(): any {
+    const token = this.getToken();
+    if (token) {
+      try {
+        return jwtDecode(token);
+      } catch (error) {
+        console.error("Error al decodificar el token:", error);
+        return null;
+      }
+    }
+    return null;
   }
 }
