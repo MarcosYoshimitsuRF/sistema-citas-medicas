@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { SelectSchedule } from './select-schedule';
+import { SelectSchedule } from './select-schedule.component';
 
 describe('SelectSchedule', () => {
   let component: SelectSchedule;

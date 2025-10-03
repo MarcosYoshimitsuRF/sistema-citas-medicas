@@ -5,6 +5,7 @@ import { Doctor } from '../../../../shared/models/doctor.model';
 import { Specialty } from '../../../../shared/models/specialty.model';
 import { CatalogService } from '../../../../core/services/catalog.service';
 import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 
 
 @Component({
@@ -12,7 +13,8 @@ import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
   standalone: true,
   imports: [
     CommonModule,
-    ReactiveFormsModule 
+    ReactiveFormsModule,
+    RouterLink
   ],
   templateUrl: './search-doctors.component.html',
   styleUrls: ['./search-doctors.component.css']

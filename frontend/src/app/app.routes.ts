@@ -5,6 +5,7 @@ import { authGuard } from './core/guards/auth.guard';
 import { PatientLayoutComponent } from './features/patient/patient-layout/patient-layout.component';
 import { PatientDashboardComponent } from './features/patient/patient-dashboard/patient-dashboard.component';
 import { SearchDoctorsComponent } from './features/patient/new-appointment-flow/search-doctors/search-doctors.component';
+import { SelectScheduleComponent } from './features/patient/new-appointment-flow/select-schedule/select-schedule.component';
 
 
 export const routes: Routes = [
@@ -38,6 +39,11 @@ export const routes: Routes = [
             {
                 path: 'new-appointment', 
                 component: SearchDoctorsComponent
+            },
+
+            {
+                path: 'select-schedule/:doctorId', // Coincide con /patient-dashboard/select-schedule/1, /2, etc.
+                component: SelectScheduleComponent
             }
         ]
     }
