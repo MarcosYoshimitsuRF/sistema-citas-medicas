@@ -48,6 +48,16 @@ export class CatalogService {
     return this.http.get<Doctor>(`${this.apiUrl}/doctors/${doctorId}`);
   }
 
+  // --- AÑADIR ESTE NUEVO MÉTODO ---
+  /**
+   * Obtiene los detalles de una especialidad específica por su ID.
+   * @param specialtyId El ID de la especialidad a buscar.
+   * @returns Un Observable con el objeto de la especialidad.
+   */
+  getSpecialtyById(specialtyId: number): Observable<Specialty> {
+    return this.http.get<Specialty>(`${this.apiUrl}/specialties/${specialtyId}`);
+  }
+
   /**
    * Obtiene los horarios disponibles para un doctor específico.
    * @param doctorId El ID del doctor.
