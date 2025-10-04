@@ -1,8 +1,9 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
-import { Router, RouterLink  } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
+import { AlertService } from '../../../core/services/alert.service'; // 1. IMPORTAR AlertService
 
 @Component({
   selector: 'app-register',
@@ -10,19 +11,19 @@ import { AuthService } from '../../../core/services/auth.service';
   imports: [
     CommonModule,
     ReactiveFormsModule,
-    RouterLink 
+    RouterLink
   ],
   templateUrl: './register.component.html',
   styleUrls: ['./register.component.css']
 })
 export class RegisterComponent implements OnInit {
   registerForm!: FormGroup;
-  errorMessage: string | null = null;
-
+  
   constructor(
     private fb: FormBuilder,
     private authService: AuthService,
-    private router: Router
+    private router: Router,
+    private alertService: AlertService // 2. INYECTAR AlertService
   ) {}
 
   ngOnInit(): void {
@@ -35,11 +36,9 @@ export class RegisterComponent implements OnInit {
     }, { validators: this.passwordMatchValidator });
   }
 
-  // Validador personalizado para comparar contraseñas
   passwordMatchValidator: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
     const password = control.get('password');
     const confirmPassword = control.get('confirmPassword');
-
     if (password && confirmPassword && password.value !== confirmPassword.value) {
       return { passwordMismatch: true };
     }
@@ -51,26 +50,25 @@ export class RegisterComponent implements OnInit {
       this.registerForm.markAllAsTouched();
       return;
     }
-
-    this.errorMessage = null;
-
-    // Creamos el objeto a enviar, excluyendo confirmPassword
+    
     const userData = {
       firstName: this.registerForm.value.firstName,
       lastName: this.registerForm.value.lastName,
       email: this.registerForm.value.email,
-      username: this.registerForm.value.email, // El backend usa el email como username
+      username: this.registerForm.value.email,
       password: this.registerForm.value.password
     };
 
     this.authService.register(userData).subscribe({
       next: () => {
-        alert('¡Registro exitoso! Ahora puedes iniciar sesión.');
+        // 3. REEMPLAZAR alert() CON EL SERVICIO
+        this.alertService.success('¡Registro exitoso! Ahora puedes iniciar sesión.');
         this.router.navigate(['/login']);
       },
       error: (err) => {
         console.error('Error en el registro:', err);
-        this.errorMessage = 'Ocurrió un error durante el registro. Es posible que el correo ya esté en uso.';
+        // 4. REEMPLAZAR EL MENSAJE DE ERROR DEL HTML CON EL SERVICIO
+        this.alertService.error('Ocurrió un error. Es posible que el correo ya esté en uso.');
       }
     });
   }

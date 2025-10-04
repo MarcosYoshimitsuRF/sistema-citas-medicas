@@ -1,12 +1,14 @@
 import { CommonModule, Location, formatDate } from '@angular/common';
 import { Component, Inject, LOCALE_ID, OnInit } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { Observable, tap } from 'rxjs';
+import { Observable, map, tap } from 'rxjs';
 import { CatalogService } from '../../../../core/services/catalog.service';
 import { Doctor } from '../../../../shared/models/doctor.model';
+import { Schedule } from '../../../../shared/models/schedule.model';
 import { ModalComponent } from '../../../../shared/components/modal/modal.component';
 import { AppointmentService } from '../../../../core/services/appointment.service';
 import { AuthService } from '../../../../core/services/auth.service';
+import { AlertService } from '../../../../core/services/alert.service';
 
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatNativeDateModule } from '@angular/material/core';
@@ -27,12 +29,10 @@ import { ReactiveFormsModule } from '@angular/forms';
 export class SelectScheduleComponent implements OnInit {
   doctorId!: number;
   doctor$!: Observable<Doctor>;
-  timeSlots$!: Observable<string[]>; // Este contendrá la lista final del backend
-
+  timeSlots$!: Observable<string[]>;
   selectedDoctor: Doctor | null = null;
   selectedDate: Date = new Date();
   selectedTime: string | null = null;
-
   isConfirmModalVisible = false;
 
   constructor(
@@ -42,6 +42,7 @@ export class SelectScheduleComponent implements OnInit {
     private authService: AuthService,
     private router: Router,
     private location: Location,
+    private alertService: AlertService, 
     @Inject(LOCALE_ID) private locale: string
   ) {}
 
@@ -59,36 +60,21 @@ export class SelectScheduleComponent implements OnInit {
     this.doctor$ = this.catalogService.getDoctorById(this.doctorId).pipe(
       tap(doctor => this.selectedDoctor = doctor)
     );
-    // Cargar los horarios para la fecha actual al iniciar
     this.updateScheduleForDate(this.selectedDate);
   }
 
   updateScheduleForDate(date: Date): void {
     this.selectedDate = date;
     this.selectedTime = null;
-    
-    //  Formatear la fecha a 'yyyy-MM-dd'
     const formattedDate = formatDate(date, 'yyyy-MM-dd', this.locale);
-    
-    // Llamar al nuevo método del servicio
     this.timeSlots$ = this.appointmentService.getAvailableSlots(this.doctorId, formattedDate);
   }
 
-  selectTime(time: string): void {
-    this.selectedTime = time;
-  }
+  selectTime(time: string): void { this.selectedTime = time; }
+  goBack(): void { this.location.back(); }
+  openConfirmModal(): void { this.isConfirmModalVisible = true; }
+  closeConfirmModal(): void { this.isConfirmModalVisible = false; }
 
-  goBack(): void {
-    this.location.back();
-  }
-
-  openConfirmModal(): void {
-    this.isConfirmModalVisible = true;
-  }
-
-  closeConfirmModal(): void {
-    this.isConfirmModalVisible = false;
-  }
 
   confirmAppointment(): void {
     const userDetails = this.authService.getUserDetails();
@@ -105,14 +91,17 @@ export class SelectScheduleComponent implements OnInit {
       time: `${this.selectedTime}:00`,
       status: 'PENDIENTE'
     };
+
     this.appointmentService.createAppointment(appointmentData).subscribe({
       next: (newAppointment) => {
-        alert('¡Tu cita ha sido agendada con éxito!');
+        console.log('Cita creada exitosamente!', newAppointment);
+        this.alertService.success('¡Tu cita ha sido agendada con éxito!');
         this.closeConfirmModal();
         this.router.navigate(['/patient-dashboard']);
       },
       error: (err) => {
-        alert('Hubo un error al agendar tu cita. Por favor, intenta de nuevo.');
+        console.error('Error al crear la cita:', err);
+        this.alertService.error('Hubo un error al agendar tu cita. Por favor, intenta de nuevo.');
         this.closeConfirmModal();
       }
     });

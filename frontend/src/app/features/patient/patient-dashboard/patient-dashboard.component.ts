@@ -1,9 +1,10 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
-import { BehaviorSubject, forkJoin, map, Observable, of, switchMap } from 'rxjs'; 
+import { BehaviorSubject, forkJoin, map, Observable, of, switchMap } from 'rxjs';
 import { AuthService } from '../../../core/services/auth.service';
 import { AppointmentService } from '../../../core/services/appointment.service';
 import { CatalogService } from '../../../core/services/catalog.service';
+import { AlertService } from '../../../core/services/alert.service';
 import { RouterLink } from '@angular/router';
 import { Doctor } from '../../../shared/models/doctor.model';
 import { Specialty } from '../../../shared/models/specialty.model';
@@ -25,41 +26,35 @@ export interface EnrichedAppointment {
 })
 export class PatientDashboardComponent implements OnInit {
   enrichedAppointments$!: Observable<EnrichedAppointment[]>;
+  private refreshAppointments$ = new BehaviorSubject<void>(undefined);
+
   isDetailsModalVisible = false;
   selectedAppointmentForModal: EnrichedAppointment | null = null;
 
-  // esto sera el gatillo para refrescar la lista de citas
-  private refreshAppointments$ = new BehaviorSubject<void>(undefined);
+  isCancelModalVisible = false;
+  appointmentToCancelId: number | null = null;
 
   constructor(
     private authService: AuthService,
     private appointmentService: AppointmentService,
-    private catalogService: CatalogService
+    private catalogService: CatalogService,
+    private alertService: AlertService
   ) {}
 
   ngOnInit(): void {
     const userDetails = this.authService.getUserDetails();
     if (userDetails && userDetails.userId) {
       const patientId = userDetails.userId;
-      
       this.enrichedAppointments$ = this.refreshAppointments$.pipe(
         switchMap(() => this.appointmentService.getAppointmentsByPatientId(patientId)),
         switchMap(appointments => {
-          if (appointments.length === 0) {
-            return of([]);
-          }
-          const enrichedObs = appointments.map(app => {
-            const doctor$ = this.catalogService.getDoctorById(app.doctorId);
-            const specialty$ = this.catalogService.getSpecialtyById(app.specialtyId);
-            
-            return forkJoin({ doctor: doctor$, specialty: specialty$ }).pipe(
-              map(({ doctor, specialty }) => ({
-                appointment: app,
-                doctor,
-                specialty
-              }))
-            );
-          });
+          if (appointments.length === 0) return of([]);
+          const enrichedObs = appointments.map(app => 
+            forkJoin({
+              doctor: this.catalogService.getDoctorById(app.doctorId),
+              specialty: this.catalogService.getSpecialtyById(app.specialtyId)
+            }).pipe(map(({ doctor, specialty }) => ({ appointment: app, doctor, specialty })))
+          );
           return forkJoin(enrichedObs);
         })
       );
@@ -70,25 +65,35 @@ export class PatientDashboardComponent implements OnInit {
     this.selectedAppointmentForModal = item;
     this.isDetailsModalVisible = true;
   }
-
   closeDetailsModal(): void {
     this.isDetailsModalVisible = false;
     this.selectedAppointmentForModal = null;
   }
 
-  cancelAppointment(appointmentId: number): void {
-    const confirmation = window.confirm('¿Estás seguro de que deseas cancelar esta cita?');
-    if (confirmation) {
-      this.appointmentService.cancelAppointment(appointmentId).subscribe({
-        next: () => {
-          alert('Cita cancelada exitosamente.');
-          this.refreshAppointments$.next();
-        },
-        error: (err) => {
-          console.error('Error al cancelar la cita:', err);
-          alert('Hubo un error al cancelar la cita.');
-        }
-      });
-    }
+  openCancelModal(appointmentId: number): void {
+    this.appointmentToCancelId = appointmentId;
+    this.isCancelModalVisible = true;
+  }
+
+  closeCancelModal(): void {
+    this.isCancelModalVisible = false;
+    this.appointmentToCancelId = null;
+  }
+
+  confirmCancellation(): void {
+    if (!this.appointmentToCancelId) return;
+
+    this.appointmentService.cancelAppointment(this.appointmentToCancelId).subscribe({
+      next: () => {
+        this.alertService.success('Cita cancelada exitosamente.');
+        this.refreshAppointments$.next(); 
+        this.closeCancelModal(); 
+      },
+      error: (err: any) => {
+        console.error('Error al cancelar la cita:', err);
+        this.alertService.error('Hubo un error al cancelar la cita.');
+        this.closeCancelModal();
+      }
+    });
   }
 }

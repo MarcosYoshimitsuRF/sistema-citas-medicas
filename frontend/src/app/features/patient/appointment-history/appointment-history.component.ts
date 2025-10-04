@@ -33,7 +33,6 @@ export class AppointmentHistoryComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    // INICIALIZAMOS EL FORMULARIO DE FILTROS
     this.filterForm = this.fb.group({
       specialty: [''],
       date: [''],

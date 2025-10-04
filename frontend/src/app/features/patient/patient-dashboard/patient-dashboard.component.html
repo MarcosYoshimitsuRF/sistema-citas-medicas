@@ -13,44 +13,24 @@
     
     <div *ngIf="enrichedAppointments$ | async as items; else noAppointments">
       <div *ngIf="items.length > 0; else noAppointments">
-        
         <div *ngFor="let item of items" class="appointment-card">
           <div class="appointment-details">
-            <div class="appointment-info">
-              <span class="info-label">Médico:</span>
-              <span class="info-value">Dr. {{ item.doctor.firstName }} {{ item.doctor.lastName }}</span>
-            </div>
-            <div class="appointment-info">
-              <span class="info-label">Especialidad:</span>
-              <span class="info-value">{{ item.specialty.name }}</span>
-            </div>
-            <div class="appointment-info">
-              <span class="info-label">Fecha:</span>
-              <span class="info-value">{{ item.appointment.date | date:'fullDate':'':'es-PE' }}</span>
-            </div>
-            <div class="appointment-info">
-              <span class="info-label">Hora:</span>
-              <span class="info-value">{{ item.appointment.time }}</span>
-            </div>
-             <div class="appointment-info">
-              <span class="info-label">Estado:</span>
-              <span class="info-value">{{ item.appointment.status }}</span>
-            </div>
+            <div class="appointment-info"><span class="info-label">Médico:</span><span class="info-value">Dr. {{ item.doctor.firstName }} {{ item.doctor.lastName }}</span></div>
+            <div class="appointment-info"><span class="info-label">Especialidad:</span><span class="info-value">{{ item.specialty.name }}</span></div>
+            <div class="appointment-info"><span class="info-label">Fecha:</span><span class="info-value">{{ item.appointment.date | date:'fullDate':'':'es-PE' }}</span></div>
+            <div class="appointment-info"><span class="info-label">Hora:</span><span class="info-value">{{ item.appointment.time }}</span></div>
+            <div class="appointment-info"><span class="info-label">Estado:</span><span class="info-value">{{ item.appointment.status }}</span></div>
           </div>
-          
           <div class="appointment-actions">
             <button class="btn-secondary" (click)="openDetailsModal(item)">Ver Detalles</button>
-            <button class="btn-danger" (click)="cancelAppointment(item.appointment.id)">Cancelar</button>
+            <button class="btn-danger" (click)="openCancelModal(item.appointment.id)">Cancelar</button>
           </div>
         </div>
       </div>
     </div>
     
     <ng-template #noAppointments>
-      <div class="no-appointments">
-        <p>No tienes próximas citas agendadas.</p>
-        <span>Usa el botón de arriba para agendar tu primera cita.</span>
-      </div>
+      <div class="no-appointments"><p>No tienes próximas citas agendadas.</p><span>Usa el botón de arriba para agendar tu primera cita.</span></div>
     </ng-template>
   </section>
 
@@ -66,7 +46,7 @@
 <app-modal [isVisible]="isDetailsModalVisible" (close)="closeDetailsModal()">
   <h2 modal-title>Detalles de la Cita</h2>
   <div modal-body *ngIf="selectedAppointmentForModal as item">
-    <div class="details-list">
+     <div class="details-list">
       <p><strong>Médico:</strong> Dr. {{ item.doctor.firstName }} {{ item.doctor.lastName }}</p>
       <p><strong>Especialidad:</strong> {{ item.specialty.name }}</p>
       <p><strong>Fecha:</strong> {{ item.appointment.date | date:'fullDate':'':'es-PE' }}</p>
@@ -76,5 +56,17 @@
   </div>
   <div modal-footer>
     <button class="btn-secondary" (click)="closeDetailsModal()">Cerrar</button>
+  </div>
+</app-modal>
+
+<app-modal [isVisible]="isCancelModalVisible" (close)="closeCancelModal()">
+  <h2 modal-title>Confirmar Cancelación</h2>
+  <div modal-body>
+    <p style="font-weight: bold; font-size: large;">¿Estás seguro de que deseas cancelar esta cita?</p>
+    <p>Esta acción no se puede deshacer.</p>
+  </div>
+  <div modal-footer>
+    <button class="btn-secondary" (click)="closeCancelModal()">No</button>
+    <button class="btn-danger" (click)="confirmCancellation()">Sí, cancelar</button>
   </div>
 </app-modal>
