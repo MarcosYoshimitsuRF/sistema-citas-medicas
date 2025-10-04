@@ -1,5 +1,5 @@
-import { CommonModule, Location, formatDate } from '@angular/common'; 
-import { Component, Inject, LOCALE_ID, OnInit } from '@angular/core'; 
+import { CommonModule, Location, formatDate } from '@angular/common';
+import { Component, Inject, LOCALE_ID, OnInit } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Observable, map, tap } from 'rxjs';
 import { CatalogService } from '../../../../core/services/catalog.service';
@@ -9,10 +9,26 @@ import { ModalComponent } from '../../../../shared/components/modal/modal.compon
 import { AppointmentService } from '../../../../core/services/appointment.service';
 import { AuthService } from '../../../../core/services/auth.service';
 
+import { MatDatepickerModule } from '@angular/material/datepicker';
+import { MatNativeDateModule } from '@angular/material/core';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { ReactiveFormsModule } from '@angular/forms';
+
+
 @Component({
   selector: 'app-select-schedule',
   standalone: true,
-  imports: [CommonModule, RouterLink, ModalComponent],
+  imports: [
+    CommonModule,
+    RouterLink,
+    ModalComponent,
+    ReactiveFormsModule,
+    MatDatepickerModule,
+    MatNativeDateModule,
+    MatFormFieldModule,
+    MatInputModule
+  ],
   templateUrl: './select-schedule.component.html',
   styleUrls: ['./select-schedule.component.css']
 })
@@ -34,7 +50,7 @@ export class SelectScheduleComponent implements OnInit {
     private authService: AuthService,
     private router: Router,
     private location: Location,
-    @Inject(LOCALE_ID) private locale: string 
+    @Inject(LOCALE_ID) private locale: string
   ) {}
 
   ngOnInit(): void {
@@ -51,6 +67,13 @@ export class SelectScheduleComponent implements OnInit {
     this.doctor$ = this.catalogService.getDoctorById(this.doctorId).pipe(
       tap(doctor => this.selectedDoctor = doctor)
     );
+    // Disparamos la carga de horarios para la fecha actual al inicio
+    this.updateScheduleForDate(this.selectedDate);
+  }
+
+  updateScheduleForDate(date: Date): void {
+    this.selectedDate = date;
+    this.selectedTime = null; // Reinicianamos la hora seleccionada al cambiar de día
     this.timeSlots$ = this.catalogService.getSchedulesByDoctorId(this.doctorId).pipe(
       map(schedules => this.generateTimeSlots(schedules))
     );
@@ -106,8 +129,7 @@ export class SelectScheduleComponent implements OnInit {
       console.error('Faltan datos para confirmar la cita');
       return;
     }
-
-    // Formateamos la fecha a 'yyyy-MM-dd' usando formatDate para evitar problemas de zona horaria
+    
     const date = formatDate(this.selectedDate, 'yyyy-MM-dd', this.locale);
 
     const appointmentData = {
