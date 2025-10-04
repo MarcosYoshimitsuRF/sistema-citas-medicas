@@ -75,7 +75,7 @@ public class AppointmentServiceImpl implements AppointmentService {
         return schedules.stream().anyMatch(schedule ->
                 schedule.dayOfWeek().equals(dayOfWeekValue) &&
                         !appointment.getTime().isBefore(schedule.startTime()) &&
-                        !appointment.getTime().isAfter(schedule.endTime())
+                        appointment.getTime().isBefore(schedule.endTime())
         );
     }
 

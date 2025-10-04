@@ -38,6 +38,7 @@ public class DataSeeder implements CommandLineRunner {
             // Crear Horarios para el Doctor Juan (ID=1)
             scheduleRepository.save(new Schedule(null, 1, LocalTime.of(9, 0), LocalTime.of(12, 0), doctorJuan)); // Lunes
             scheduleRepository.save(new Schedule(null, 3, LocalTime.of(10, 0), LocalTime.of(13, 0), doctorJuan)); // Miércoles
+            scheduleRepository.save(new Schedule(null, 5, LocalTime.of(14, 0), LocalTime.of(17, 0), doctorJuan)); // Viernes
 
             System.out.println(">>> Datos de ejemplo (Especialidades, Doctores y Horarios) creados.");
         }
