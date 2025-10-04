@@ -16,7 +16,6 @@
         
         <div *ngFor="let item of items" class="appointment-card">
           <div class="appointment-details">
-            
             <div class="appointment-info">
               <span class="info-label">Médico:</span>
               <span class="info-value">Dr. {{ item.doctor.firstName }} {{ item.doctor.lastName }}</span>
@@ -40,7 +39,7 @@
           </div>
           
           <div class="appointment-actions">
-            <button class="btn-secondary">Ver Detalles</button>
+            <button class="btn-secondary" (click)="openDetailsModal(item)">Ver Detalles</button>
             <button class="btn-danger">Cancelar</button>
           </div>
         </div>
@@ -63,3 +62,21 @@
     </div>
   </section>
 </div>
+
+<app-modal [isVisible]="isDetailsModalVisible" (close)="closeDetailsModal()">
+  <h2 modal-title>Detalles de la Cita</h2>
+  
+  <div modal-body *ngIf="selectedAppointmentForModal as item">
+    <div class="details-list">
+      <p><strong>Médico:</strong> Dr. {{ item.doctor.firstName }} {{ item.doctor.lastName }}</p>
+      <p><strong>Especialidad:</strong> {{ item.specialty.name }}</p>
+      <p><strong>Fecha:</strong> {{ item.appointment.date | date:'fullDate':'':'es-PE' }}</p>
+      <p><strong>Hora:</strong> {{ item.appointment.time }}</p>
+      <p><strong>Estado:</strong> {{ item.appointment.status }}</p>
+      </div>
+  </div>
+  
+  <div modal-footer>
+    <button class="btn-secondary" (click)="closeDetailsModal()">Cerrar</button>
+  </div>
+</app-modal>
