@@ -40,7 +40,7 @@
           
           <div class="appointment-actions">
             <button class="btn-secondary" (click)="openDetailsModal(item)">Ver Detalles</button>
-            <button class="btn-danger">Cancelar</button>
+            <button class="btn-danger" (click)="cancelAppointment(item.appointment.id)">Cancelar</button>
           </div>
         </div>
       </div>
@@ -58,14 +58,13 @@
     <h2>Historial de Citas</h2>
     <div class="history-container">
       <p>Revisa tus citas pasadas y canceladas.</p>
-      <button class="btn-secondary">Ver Historial Completo</button>
+      <button class="btn-secondary" routerLink="history">Ver Historial Completo</button>
     </div>
   </section>
 </div>
 
 <app-modal [isVisible]="isDetailsModalVisible" (close)="closeDetailsModal()">
   <h2 modal-title>Detalles de la Cita</h2>
-  
   <div modal-body *ngIf="selectedAppointmentForModal as item">
     <div class="details-list">
       <p><strong>Médico:</strong> Dr. {{ item.doctor.firstName }} {{ item.doctor.lastName }}</p>
@@ -73,9 +72,8 @@
       <p><strong>Fecha:</strong> {{ item.appointment.date | date:'fullDate':'':'es-PE' }}</p>
       <p><strong>Hora:</strong> {{ item.appointment.time }}</p>
       <p><strong>Estado:</strong> {{ item.appointment.status }}</p>
-      </div>
+    </div>
   </div>
-  
   <div modal-footer>
     <button class="btn-secondary" (click)="closeDetailsModal()">Cerrar</button>
   </div>

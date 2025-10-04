@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http'; 
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { Appointment } from '../../shared/models/appointment.model';
@@ -7,27 +7,28 @@ import { Appointment } from '../../shared/models/appointment.model';
   providedIn: 'root'
 })
 export class AppointmentService {
-
-  private readonly apiUrl = 'http://localhost:8080/appointments'; 
+  private readonly apiUrl = 'http://localhost:8080/appointments';
 
   constructor(private http: HttpClient) { }
 
-  /**
-   * Obtiene todas las citas de un paciente específico.
-   * @param patientId El ID del paciente.
-   * @returns Un Observable con un arreglo de citas.
-   */
-  getAppointmentsByPatientId(patientId: number): Observable<Appointment[]> { // <-- 2. APLICAR TIPO ESTRICTO
+  getAppointmentsByPatientId(patientId: number): Observable<Appointment[]> {
     return this.http.get<Appointment[]>(`${this.apiUrl}/patient/${patientId}`);
   }
 
-  // Aquí añadiremos los métodos (crear, cancelar, etc.)
-  /**
-   * Envía una nueva cita al backend para ser creada.
-   * @param appointmentData El objeto de la cita a crear.
-   * @returns Un Observable con la cita recién creada por el backend.
-   */
   createAppointment(appointmentData: any): Observable<Appointment> {
     return this.http.post<Appointment>(this.apiUrl, appointmentData);
+  }
+
+  cancelAppointment(appointmentId: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${appointmentId}`);
+  }
+
+
+  getAvailableSlots(doctorId: number, date: string): Observable<string[]> {
+    const params = new HttpParams()
+      .set('doctorId', doctorId.toString())
+      .set('date', date);
+      
+    return this.http.get<string[]>(`${this.apiUrl}/available-slots`, { params });
   }
 }

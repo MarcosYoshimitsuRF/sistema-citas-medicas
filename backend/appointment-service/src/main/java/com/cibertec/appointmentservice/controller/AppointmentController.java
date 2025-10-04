@@ -3,10 +3,12 @@ package com.cibertec.appointmentservice.controller;
 import com.cibertec.appointmentservice.entity.Appointment;
 import com.cibertec.appointmentservice.service.AppointmentService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -15,6 +17,15 @@ public class AppointmentController {
 
     @Autowired
     private AppointmentService appointmentService;
+
+    @GetMapping("/available-slots")
+    public ResponseEntity<List<String>> getAvailableTimeSlots(
+            @RequestParam("doctorId") Integer doctorId,
+            @RequestParam("date") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
+
+        List<String> availableSlots = appointmentService.findAvailableTimeSlots(doctorId, date);
+        return ResponseEntity.ok(availableSlots);
+    }
 
     @GetMapping
     public ResponseEntity<List<Appointment>> listAll() {

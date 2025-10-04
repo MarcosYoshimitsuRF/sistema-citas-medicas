@@ -6,6 +6,8 @@ import { PatientLayoutComponent } from './features/patient/patient-layout/patien
 import { PatientDashboardComponent } from './features/patient/patient-dashboard/patient-dashboard.component';
 import { SearchDoctorsComponent } from './features/patient/new-appointment-flow/search-doctors/search-doctors.component';
 import { SelectScheduleComponent } from './features/patient/new-appointment-flow/select-schedule/select-schedule.component';
+import { AppointmentHistoryComponent } from './features/patient/appointment-history/appointment-history.component'; 
+
 
 
 export const routes: Routes = [
@@ -45,6 +47,11 @@ export const routes: Routes = [
                 path: 'select-schedule/:doctorId', // Coincide con /patient-dashboard/select-schedule/1, /2, etc.
                 component: SelectScheduleComponent
             },
+
+            {
+                path: 'history', // Coincide con /patient-dashboard/history
+                component: AppointmentHistoryComponent
+            }
 
             
         ]
