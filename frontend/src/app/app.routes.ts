@@ -44,7 +44,9 @@ export const routes: Routes = [
             {
                 path: 'select-schedule/:doctorId', // Coincide con /patient-dashboard/select-schedule/1, /2, etc.
                 component: SelectScheduleComponent
-            }
+            },
+
+            
         ]
     }
 ];

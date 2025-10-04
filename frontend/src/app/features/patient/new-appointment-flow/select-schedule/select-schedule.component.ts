@@ -1,36 +1,40 @@
-import { CommonModule, Location } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
-import { Observable, map } from 'rxjs';
+import { CommonModule, Location, formatDate } from '@angular/common'; 
+import { Component, Inject, LOCALE_ID, OnInit } from '@angular/core'; 
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { Observable, map, tap } from 'rxjs';
 import { CatalogService } from '../../../../core/services/catalog.service';
 import { Doctor } from '../../../../shared/models/doctor.model';
 import { Schedule } from '../../../../shared/models/schedule.model';
+import { ModalComponent } from '../../../../shared/components/modal/modal.component';
+import { AppointmentService } from '../../../../core/services/appointment.service';
+import { AuthService } from '../../../../core/services/auth.service';
 
 @Component({
   selector: 'app-select-schedule',
   standalone: true,
-  imports: [
-    CommonModule,
-    RouterLink
-  ],
+  imports: [CommonModule, RouterLink, ModalComponent],
   templateUrl: './select-schedule.component.html',
   styleUrls: ['./select-schedule.component.css']
 })
 export class SelectScheduleComponent implements OnInit {
-
   doctorId!: number;
   doctor$!: Observable<Doctor>;
-  
-  // Nuevo observable para los intervalos de tiempo generados
   timeSlots$!: Observable<string[]>;
 
-  selectedDate: Date | null = new Date(); // Asumimos hoy por ahora
+  selectedDoctor: Doctor | null = null;
+  selectedDate: Date = new Date();
   selectedTime: string | null = null;
+
+  isConfirmModalVisible = false;
 
   constructor(
     private route: ActivatedRoute,
     private catalogService: CatalogService,
-    private location: Location
+    private appointmentService: AppointmentService,
+    private authService: AuthService,
+    private router: Router,
+    private location: Location,
+    @Inject(LOCALE_ID) private locale: string 
   ) {}
 
   ngOnInit(): void {
@@ -44,26 +48,20 @@ export class SelectScheduleComponent implements OnInit {
   }
 
   loadDoctorData(): void {
-    this.doctor$ = this.catalogService.getDoctorById(this.doctorId);
-    
-    // Transformamos los bloques de horario en intervalos de tiempo
+    this.doctor$ = this.catalogService.getDoctorById(this.doctorId).pipe(
+      tap(doctor => this.selectedDoctor = doctor)
+    );
     this.timeSlots$ = this.catalogService.getSchedulesByDoctorId(this.doctorId).pipe(
       map(schedules => this.generateTimeSlots(schedules))
     );
   }
 
-  /**
-   * Genera intervalos de 30 minutos a partir de los bloques de horario.
-   */
   private generateTimeSlots(schedules: Schedule[]): string[] {
     const slots: string[] = [];
-    const appointmentDuration = 30; // Duración de la cita en minutos
-
-    // Obtenemos el día de la semana para la fecha seleccionada (1=Lunes, ..., 7=Domingo)
+    const appointmentDuration = 30;
     const selectedDay = this.selectedDate?.getDay();
     const dayOfWeek = selectedDay === 0 ? 7 : selectedDay;
 
-    // Filtramos los horarios para el día seleccionado
     const daySchedules = schedules.filter(s => s.dayOfWeek === dayOfWeek);
 
     daySchedules.forEach(schedule => {
@@ -78,7 +76,7 @@ export class SelectScheduleComponent implements OnInit {
 
       while (currentTime < endTime) {
         slots.push(
-          currentTime.toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit', hour12: true })
+          currentTime.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false })
         );
         currentTime.setMinutes(currentTime.getMinutes() + appointmentDuration);
       }
@@ -92,5 +90,47 @@ export class SelectScheduleComponent implements OnInit {
 
   goBack(): void {
     this.location.back();
+  }
+
+  openConfirmModal(): void {
+    this.isConfirmModalVisible = true;
+  }
+
+  closeConfirmModal(): void {
+    this.isConfirmModalVisible = false;
+  }
+
+  confirmAppointment(): void {
+    const userDetails = this.authService.getUserDetails();
+    if (!userDetails || !this.selectedDoctor || !this.selectedDate || !this.selectedTime) {
+      console.error('Faltan datos para confirmar la cita');
+      return;
+    }
+
+    // Formateamos la fecha a 'yyyy-MM-dd' usando formatDate para evitar problemas de zona horaria
+    const date = formatDate(this.selectedDate, 'yyyy-MM-dd', this.locale);
+
+    const appointmentData = {
+      patientId: userDetails.userId,
+      doctorId: this.selectedDoctor.id,
+      specialtyId: this.selectedDoctor.specialty.id,
+      date: date,
+      time: `${this.selectedTime}:00`,
+      status: 'PENDIENTE'
+    };
+
+    this.appointmentService.createAppointment(appointmentData).subscribe({
+      next: (newAppointment) => {
+        console.log('Cita creada exitosamente!', newAppointment);
+        alert('¡Tu cita ha sido agendada con éxito!');
+        this.closeConfirmModal();
+        this.router.navigate(['/patient-dashboard']);
+      },
+      error: (err) => {
+        console.error('Error al crear la cita:', err);
+        alert('Hubo un error al agendar tu cita. Por favor, intenta de nuevo.');
+        this.closeConfirmModal();
+      }
+    });
   }
 }

@@ -48,8 +48,28 @@
       </div>
       
       <div class="actions-footer">
-        <button class="btn-primary" [disabled]="!selectedTime">Siguiente: Confirmar</button>
+        <button class="btn-primary" [disabled]="!selectedTime" (click)="openConfirmModal()">Siguiente: Confirmar</button>
       </div>
     </div>
   </div>
 </div>
+
+<app-modal [isVisible]="isConfirmModalVisible" (close)="closeConfirmModal()">
+  <h2 modal-title>Confirmar Cita</h2>
+
+  <div modal-body *ngIf="doctor$ | async as doctor">
+    <p>Estás a punto de agendar la siguiente cita:</p>
+    <ul>
+      <li><strong>Médico:</strong> Dr. {{ doctor.firstName }} {{ doctor.lastName }}</li>
+      <li><strong>Especialidad:</strong> {{ doctor.specialty.name }}</li>
+      <li><strong>Fecha:</strong> {{ selectedDate | date:'fullDate':'':'es-PE' }}</li>
+      <li><strong>Hora:</strong> {{ selectedTime }}</li>
+    </ul>
+    <p>¿Deseas confirmar?</p>
+  </div>
+
+  <div modal-footer>
+    <button class="btn-secondary" (click)="closeConfirmModal()">Cancelar</button>
+    <button class="btn-primary" (click)="confirmAppointment()">Confirmar Cita</button>
+  </div>
+</app-modal>
