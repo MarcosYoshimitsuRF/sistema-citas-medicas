@@ -38,21 +38,42 @@ export class CatalogService {
     return this.http.get<Doctor>(`${this.apiUrl}/doctors/by-email/${email}`);
   }
 
+  
   getSchedulesByDoctorId(doctorId: number): Observable<Schedule[]> {
     return this.http.get<Schedule[]>(`${this.apiUrl}/schedules/doctor/${doctorId}`);
   }
 
   /**
-   * Envía un nuevo horario al backend para ser creado.
+   * para crear un nuevo horario en el backend.
    */
   createSchedule(scheduleData: any): Observable<Schedule> {
     return this.http.post<Schedule>(`${this.apiUrl}/schedules`, scheduleData);
   }
 
   /**
-   * Envía una petición para eliminar un horario por su ID.
+   * para eliminar un horario por su ID.
    */
   deleteSchedule(scheduleId: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/schedules/${scheduleId}`);
+  }
+
+  /**
+   * para crear una nueva especialidad en el backend.
+   */
+  createSpecialty(specialtyData: { name: string }): Observable<Specialty> {
+    return this.http.post<Specialty>(`${this.apiUrl}/specialties`, specialtyData);
+  }
+
+  // para actualizar una especialidad existente
+  updateSpecialty(specialtyId: number, specialtyData: { name: string }): Observable<Specialty> {
+    return this.http.put<Specialty>(`${this.apiUrl}/specialties/${specialtyId}`, specialtyData);
+  }
+
+
+  /**
+   * para eliminar una especialidad por su ID.
+   */
+  deleteSpecialty(specialtyId: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/specialties/${specialtyId}`);
   }
 }

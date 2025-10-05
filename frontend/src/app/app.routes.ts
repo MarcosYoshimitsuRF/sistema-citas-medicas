@@ -12,6 +12,8 @@ import { ScheduleManagementComponent } from './features/doctor/schedule-manageme
 import { DoctorAgendaComponent } from './features/doctor/doctor-agenda/doctor-agenda.component';
 import { AdminLayoutComponent } from './features/admin/admin-layout/admin-layout.component';
 import { AdminDashboardComponent } from './features/admin/admin-dashboard/admin-dashboard.component';
+import { SpecialtyManagementComponent } from './features/admin/specialty-management/specialty-management.component';
+import { DoctorManagementComponent } from './features/admin/doctor-management/doctor-management';
 
 
 
@@ -85,6 +87,15 @@ export const routes: Routes = [
             {
                 path: '', 
                 component: AdminDashboardComponent
+            },
+            {
+                path: 'specialties', // Coincide con /admin-dashboard/specialties
+                component: SpecialtyManagementComponent
+            },
+
+            {
+                path: 'doctors', // Coincide con /admin-dashboard/doctors
+                component: DoctorManagementComponent
             }
 
         ]
