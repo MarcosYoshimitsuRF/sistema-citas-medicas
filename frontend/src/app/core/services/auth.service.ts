@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
 import { AuthResponse } from '../../shared/models/auth.model'; // Crearemos este modelo más tarde
 import { jwtDecode } from 'jwt-decode';
+import { PatientInfo } from '../../shared/models/patient-info.model';
 
 @Injectable({
   providedIn: 'root'
@@ -15,7 +16,7 @@ export class AuthService {
   constructor(private http: HttpClient) { }
 
   /**
-   * Envía las credenciales al backend para iniciar sesión.
+   * Enviamos las credenciales al backend para iniciar sesión.
    * @param credentials Objeto con username y password.
    * @returns Un Observable con la respuesta del backend, que incluye el token.
    */
@@ -26,7 +27,7 @@ export class AuthService {
   }
 
   /**
-   * Envía los datos de un nuevo usuario para su registro.
+   * Enviamos los datos de un nuevo usuario para su registro.
    * @param userData Objeto con los datos del nuevo paciente.
    * @returns Un Observable con el usuario creado.
    */
@@ -35,14 +36,14 @@ export class AuthService {
   }
 
   /**
-   * Cierra la sesión del usuario eliminando el token.
+   * Cerramos la sesión del usuario eliminando el token.
    */
   logout(): void {
     this.removeToken();
   }
 
   /**
-   * Guarda el token JWT en el localStorage del navegador.
+   * Guardamos el token JWT en el localStorage del navegador.
    * @param token El token JWT a guardar.
    */
   saveToken(token: string): void {
@@ -50,7 +51,7 @@ export class AuthService {
   }
 
   /**
-   * Obtiene el token JWT del localStorage.
+   * Obtenemos el token JWT del localStorage.
    * @returns El token JWT o null si no existe.
    */
   getToken(): string | null {
@@ -58,14 +59,14 @@ export class AuthService {
   }
 
   /**
-   * Elimina el token JWT del localStorage.
+   * Eliminamos el token JWT del localStorage.
    */
   removeToken(): void {
     localStorage.removeItem(this.TOKEN_KEY);
   }
 
   /**
-   * Verifica si el usuario está autenticado (si existe un token).
+   * Verificamos si el usuario está autenticado (si existe un token).
    * @returns true si hay un token, false en caso contrario.
    */
   isLoggedIn(): boolean {
@@ -73,7 +74,7 @@ export class AuthService {
   }
 
   /**
-   * Decodifica el token JWT almacenado para obtener los detalles del usuario.
+   * Decodificamos el token JWT almacenado para obtener los detalles del usuario.
    * @returns El payload del token como un objeto, o null si no hay token.
    */
   getUserDetails(): any {
@@ -87,5 +88,14 @@ export class AuthService {
       }
     }
     return null;
+  }
+
+  /**
+   * Obtiene los detalles de un usuario por su ID.
+   * @param id El ID del usuario a buscar.
+   * @returns Un Observable con los datos del usuario de tipo PatientInfo.
+   */
+  getUserById(id: number): Observable<PatientInfo> {
+    return this.http.get<PatientInfo>(`${this.apiUrl}/users/${id}`);
   }
 }

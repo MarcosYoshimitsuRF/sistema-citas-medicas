@@ -32,6 +32,13 @@ public class DoctorController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
+    @GetMapping("/by-email/{email}")
+    public ResponseEntity<Doctor> findByEmail(@PathVariable("email") String email) {
+        return doctorService.findByEmail(email)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+
     @GetMapping("/specialty/{specialtyId}")
     public ResponseEntity<List<Doctor>> listBySpecialty(@PathVariable("specialtyId") Integer specialtyId) {
         List<Doctor> doctors = doctorService.findBySpecialtyId(specialtyId);

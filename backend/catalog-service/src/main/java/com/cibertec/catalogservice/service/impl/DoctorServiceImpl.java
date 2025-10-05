@@ -38,4 +38,9 @@ public class DoctorServiceImpl implements DoctorService {
     public List<Doctor> findBySpecialtyId(Integer specialtyId) {
         return doctorRepository.findBySpecialtyId(specialtyId);
     }
+
+    @Override
+    public Optional<Doctor> findByEmail(String email) {
+        return doctorRepository.findByEmail(email);
+    }
 }

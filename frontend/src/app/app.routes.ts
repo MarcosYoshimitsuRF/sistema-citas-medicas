@@ -7,6 +7,9 @@ import { PatientDashboardComponent } from './features/patient/patient-dashboard/
 import { SearchDoctorsComponent } from './features/patient/new-appointment-flow/search-doctors/search-doctors.component';
 import { SelectScheduleComponent } from './features/patient/new-appointment-flow/select-schedule/select-schedule.component';
 import { AppointmentHistoryComponent } from './features/patient/appointment-history/appointment-history.component'; 
+import { DoctorLayoutComponent } from './features/doctor/doctor-layout/doctor-layout.component';
+import { ScheduleManagementComponent } from './features/doctor/schedule-management/schedule-management';
+import { DoctorAgendaComponent } from './features/doctor/doctor-agenda/doctor-agenda.component';
 
 
 
@@ -17,12 +20,12 @@ export const routes: Routes = [
         redirectTo: 'login', 
         pathMatch: 'full' 
     },
-    // Ruta para el componente de Login
+    
     { 
         path: 'login', 
         component: LoginComponent 
     },
-    // Aquí añadiremos más rutas  (/register, /patient-dashboard, etc.)
+    
     {
         path: 'register',
         component: RegisterComponent
@@ -37,23 +40,38 @@ export const routes: Routes = [
                 path: '', 
                 component: PatientDashboardComponent 
             },
-            // Aquí añadiremos más rutas hijas  ( 'new-appointment')
+
             {
                 path: 'new-appointment', 
                 component: SearchDoctorsComponent
             },
 
             {
-                path: 'select-schedule/:doctorId', // Coincide con /patient-dashboard/select-schedule/1, /2, etc.
+                path: 'select-schedule/:doctorId', 
                 component: SelectScheduleComponent
             },
 
             {
-                path: 'history', // Coincide con /patient-dashboard/history
+                path: 'history', 
                 component: AppointmentHistoryComponent
             }
-
             
+        ]
+    },
+
+    {
+        path: 'doctor-dashboard',
+        component: DoctorLayoutComponent,
+        canActivate: [authGuard],
+        children: [
+            {
+                path: '', 
+                component: DoctorAgendaComponent
+            },
+            {
+                path: 'schedule-management', 
+                component: ScheduleManagementComponent
+            }
         ]
     }
 ];

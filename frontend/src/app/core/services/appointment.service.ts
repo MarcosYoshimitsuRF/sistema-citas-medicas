@@ -15,6 +15,12 @@ export class AppointmentService {
     return this.http.get<Appointment[]>(`${this.apiUrl}/patient/${patientId}`);
   }
 
+  //Obtenemos las citas de un doctor para una fecha específica.
+  getDoctorAppointmentsByDate(doctorId: number, date: string): Observable<Appointment[]> {
+    const params = new HttpParams().set('date', date);
+    return this.http.get<Appointment[]>(`${this.apiUrl}/doctor/${doctorId}/by-date`, { params });
+  }
+
   createAppointment(appointmentData: any): Observable<Appointment> {
     return this.http.post<Appointment>(this.apiUrl, appointmentData);
   }

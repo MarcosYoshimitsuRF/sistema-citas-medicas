@@ -14,11 +14,9 @@ public interface AppointmentService {
     List<Appointment> findByPatientId(Integer patientId);
     List<Appointment> findByDoctorId(Integer doctorId);
 
-    /**
-     * Calculamos los intervalos de tiempo realmente disponibles para un doctor en una fecha específica.
-     * @param doctorId El ID del doctor.
-     * @param date La fecha para la cual se quiere consultar la disponibilidad.
-     * @return Una lista de strings con los horarios disponibles (ej. "09:00", "09:30").
-     */
+    //Buscamos todas las citas de un doctor en una fecha específica.
+    List<Appointment> findByDoctorIdAndDate(Integer doctorId, LocalDate date);
+
+    //Calculamos los intervalos de tiempo realmente disponibles para un doctor en una fecha específica.
     List<String> findAvailableTimeSlots(Integer doctorId, LocalDate date);
 }

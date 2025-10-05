@@ -12,7 +12,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 @RestController
-@RequestMapping("/appointments")
+@RequestMapping("")
 public class AppointmentController {
 
     @Autowired
@@ -25,6 +25,13 @@ public class AppointmentController {
 
         List<String> availableSlots = appointmentService.findAvailableTimeSlots(doctorId, date);
         return ResponseEntity.ok(availableSlots);
+    }
+
+    @GetMapping("/doctor/{doctorId}/by-date")
+    public ResponseEntity<List<Appointment>> getDoctorAppointmentsByDate(
+            @PathVariable("doctorId") Integer doctorId,
+            @RequestParam("date") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
+        return ResponseEntity.ok(appointmentService.findByDoctorIdAndDate(doctorId, date));
     }
 
     @GetMapping

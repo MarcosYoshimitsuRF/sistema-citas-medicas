@@ -12,11 +12,13 @@ public class GatewayConfig {
     public RouteLocator routeLocator(RouteLocatorBuilder builder) {
         return builder.routes()
                 .route("auth-service", r -> r.path("/auth/**")
+                        .filters(f -> f.stripPrefix(1))
                         .uri("lb://AUTH-SERVICE"))
                 .route("catalog-service", r -> r.path("/catalog/**")
                         .filters(f -> f.stripPrefix(1))
                         .uri("lb://CATALOG-SERVICE"))
                 .route("appointment-service", r -> r.path("/appointments/**")
+                        .filters(f -> f.stripPrefix(1))
                         .uri("lb://APPOINTMENT-SERVICE"))
                 .build();
     }

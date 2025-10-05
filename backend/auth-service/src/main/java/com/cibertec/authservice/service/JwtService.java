@@ -7,14 +7,17 @@ import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
 import java.security.Key;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 public class JwtService {
@@ -26,15 +29,18 @@ public class JwtService {
     private long expirationTime;
 
     public String generateToken(UserDetails userDetails) {
-        // 2. CREAR UN MAPA DE CLAIMS PERSONALIZADOS
         Map<String, Object> extraClaims = new HashMap<>();
         if (userDetails instanceof User) {
             User user = (User) userDetails;
-            // Aquí podríamos añadir roles o cualquier otra información necesaria
             extraClaims.put("firstName", user.getFirstName());
             extraClaims.put("lastName", user.getLastName());
             extraClaims.put("userId", user.getId());
 
+            //  LOS ROLES
+            List<String> roles = user.getAuthorities().stream()
+                    .map(GrantedAuthority::getAuthority)
+                    .collect(Collectors.toList());
+            extraClaims.put("roles", roles);
         }
         return generateToken(extraClaims, userDetails);
     }

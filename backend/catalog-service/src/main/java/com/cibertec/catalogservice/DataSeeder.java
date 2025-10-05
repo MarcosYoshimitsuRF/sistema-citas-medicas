@@ -8,7 +8,6 @@ import com.cibertec.catalogservice.repository.ScheduleRepository;
 import com.cibertec.catalogservice.repository.SpecialtyRepository;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
-
 import java.time.LocalTime;
 
 @Component
@@ -16,12 +15,12 @@ public class DataSeeder implements CommandLineRunner {
 
     private final DoctorRepository doctorRepository;
     private final SpecialtyRepository specialtyRepository;
-    private final ScheduleRepository scheduleRepository; // Añadir
+    private final ScheduleRepository scheduleRepository;
 
     public DataSeeder(DoctorRepository doctorRepository, SpecialtyRepository specialtyRepository, ScheduleRepository scheduleRepository) {
         this.doctorRepository = doctorRepository;
         this.specialtyRepository = specialtyRepository;
-        this.scheduleRepository = scheduleRepository; // Añadir
+        this.scheduleRepository = scheduleRepository;
     }
 
     @Override
@@ -31,9 +30,13 @@ public class DataSeeder implements CommandLineRunner {
             Specialty cardiologia = specialtyRepository.save(new Specialty(null, "Cardiología"));
             Specialty pediatria = specialtyRepository.save(new Specialty(null, "Pediatría"));
 
-            // Crear Doctores
-            Doctor doctorJuan = doctorRepository.save(new Doctor(null, "Juan", "Perez", cardiologia));
-            Doctor doctorAna = doctorRepository.save(new Doctor(null, "Ana", "Gomez", pediatria));
+            // --- 1. ACTUALIZAR CREACIÓN DE DOCTORES CON EMAIL ---
+            Doctor doctorJuan = doctorRepository.save(
+                    new Doctor(null, "Juan", "Perez", "doctor@cibertec.pe", cardiologia)
+            );
+            Doctor doctorAna = doctorRepository.save(
+                    new Doctor(null, "Ana", "Gomez", "ana.gomez@cibertec.pe", pediatria)
+            );
 
             // Crear Horarios para el Doctor Juan (ID=1)
             scheduleRepository.save(new Schedule(null, 1, LocalTime.of(9, 0), LocalTime.of(12, 0), doctorJuan)); // Lunes

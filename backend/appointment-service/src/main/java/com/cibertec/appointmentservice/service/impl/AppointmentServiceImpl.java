@@ -119,4 +119,9 @@ public class AppointmentServiceImpl implements AppointmentService {
     public List<Appointment> findByPatientId(Integer patientId) { return appointmentRepository.findByPatientId(patientId); }
     @Override
     public List<Appointment> findByDoctorId(Integer doctorId) { return appointmentRepository.findByDoctorId(doctorId); }
+
+    @Override
+    public List<Appointment> findByDoctorIdAndDate(Integer doctorId, LocalDate date) {
+        return appointmentRepository.findByDoctorIdAndDate(doctorId, date);
+    }
 }

@@ -1,0 +1,43 @@
+<div class="container">
+  <div class="page-header">
+    <h1>Mi Agenda Diaria</h1>
+  </div>
+
+  <div class="agenda-layout">
+    <div class="daily-agenda-container">
+      <div class="date-navigator">
+        <button class="nav-arrow" (click)="changeDay(-1)">&lt;</button>
+        <h2 class="current-date">{{ (selectedDate$ | async) | date:'EEEE, d \'de\' MMMM, yyyy':'':'es-PE' }}</h2>
+        <button class="nav-arrow" (click)="changeDay(1)">&gt;</button>
+      </div>
+
+      <div class="appointments-list" *ngIf="enrichedAppointments$ | async as appointments; else loading">
+        <div *ngIf="appointments.length > 0; else noAppointments">
+          <div *ngFor="let item of appointments" class="appointment-item">
+            <div class="patient-avatar">
+              <span>{{ item.patient.firstName.charAt(0) }}{{ item.patient.lastName.charAt(0) }}</span>
+            </div>
+            <div class="appointment-info">
+              <span class="patient-name">{{ item.patient.firstName }} {{ item.patient.lastName }}</span>
+              <span class="time-range">{{ item.appointment.time }}</span>
+            </div>
+            <span class="status-badge" [ngClass]="item.appointment.status">{{ item.appointment.status }}</span>
+          </div>
+        </div>
+      </div>
+
+      <ng-template #loading>
+        <p class="message">Cargando agenda...</p>
+      </ng-template>
+      <ng-template #noAppointments>
+        <div class="no-appointments">
+          <p>No tienes citas programadas para este día.</p>
+        </div>
+      </ng-template>
+    </div>
+
+    <div class="calendar-container">
+      <mat-calendar [selected]="selectedDate$ | async" (selectedChange)="onDateChange($event)"></mat-calendar>
+    </div>
+  </div>
+</div>
