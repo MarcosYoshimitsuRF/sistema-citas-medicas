@@ -34,16 +34,26 @@ public class AppointmentServiceImpl implements AppointmentService {
     @Value("${rabbitmq.routing-key.name}")
     private String routingKey;
 
-
     @Override
     public Appointment save(Appointment appointment) {
-        appointmentRepository.findByDoctorIdAndDateAndTime(
-                appointment.getDoctorId(),
-                appointment.getDate(),
-                appointment.getTime()
-        ).ifPresent(existingAppointment -> {
-            throw new RuntimeException("Error: El horario seleccionado ya no está disponible. Por favor, elija otro.");
-        });
+        if (appointment.getId() == null) {
+            appointmentRepository.findByDoctorIdAndDateAndTime(
+                    appointment.getDoctorId(),
+                    appointment.getDate(),
+                    appointment.getTime()
+            ).ifPresent(existingAppointment -> {
+                throw new RuntimeException("Error: El horario seleccionado ya no está disponible.");
+            });
+        } else {
+            appointmentRepository.findByDoctorIdAndDateAndTimeAndIdNot(
+                    appointment.getDoctorId(),
+                    appointment.getDate(),
+                    appointment.getTime(),
+                    appointment.getId()
+            ).ifPresent(conflictingAppointment -> {
+                throw new RuntimeException("Error: El nuevo horario seleccionado ya está ocupado por otra cita.");
+            });
+        }
 
         catalogClient.findDoctorById(appointment.getDoctorId())
                 .orElseThrow(() -> new RuntimeException("Error: El doctor con ID " + appointment.getDoctorId() + " no existe."));
@@ -56,42 +66,37 @@ public class AppointmentServiceImpl implements AppointmentService {
             throw new RuntimeException("Error: El doctor no está disponible en la fecha y hora seleccionadas.");
         }
 
-        Appointment newAppointment = appointmentRepository.save(appointment);
+        Appointment savedAppointment = appointmentRepository.save(appointment);
 
-        String message = "Nueva cita creada con ID: " + newAppointment.getId() + " para el paciente ID: " + newAppointment.getPatientId();
-        rabbitTemplate.convertAndSend(exchangeName, routingKey, message);
+        if (appointment.getId() == null) {
+            String message = "Nueva cita creada con ID: " + savedAppointment.getId() + " para el paciente ID: " + savedAppointment.getPatientId();
+            rabbitTemplate.convertAndSend(exchangeName, routingKey, message);
+        }
 
-        return newAppointment;
+        return savedAppointment;
     }
 
     @Override
     public List<String> findAvailableTimeSlots(Integer doctorId, LocalDate date) {
-        // obtenemos el horario general del doctor
         List<ScheduleDto> workSchedules = catalogClient.findSchedulesByDoctorId(doctorId);
-
-        // obtenemos las citas ya agendadas para ese día
         List<Appointment> bookedAppointments = appointmentRepository.findByDoctorIdAndDate(doctorId, date);
         Set<LocalTime> bookedTimes = bookedAppointments.stream()
                 .map(Appointment::getTime)
                 .collect(Collectors.toSet());
 
-        // generamos todos los slots posibles y filtrar los ocupados
         List<String> availableSlots = new ArrayList<>();
         int dayOfWeekValue = date.getDayOfWeek().getValue();
-        final int appointmentDuration = 30; // Duración de la cita en minutos
+        final int appointmentDuration = 30;
         DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern("HH:mm");
 
         workSchedules.stream()
-                // filtramos los bloques de horario para el día seleccionado
                 .filter(schedule -> schedule.dayOfWeek().equals(dayOfWeekValue))
                 .forEach(schedule -> {
                     LocalTime currentTime = schedule.startTime();
                     while (currentTime.isBefore(schedule.endTime())) {
-                        // Si el slot actual NO está en la lista de los ya reservados
                         if (!bookedTimes.contains(currentTime)) {
                             availableSlots.add(currentTime.format(timeFormatter));
                         }
-                        // Avanzar al siguiente slot
                         currentTime = currentTime.plusMinutes(appointmentDuration);
                     }
                 });
@@ -111,12 +116,16 @@ public class AppointmentServiceImpl implements AppointmentService {
 
     @Override
     public List<Appointment> findAll() { return appointmentRepository.findAll(); }
+
     @Override
     public Optional<Appointment> findById(Integer id) { return appointmentRepository.findById(id); }
+
     @Override
     public void deleteById(Integer id) { appointmentRepository.deleteById(id); }
+
     @Override
     public List<Appointment> findByPatientId(Integer patientId) { return appointmentRepository.findByPatientId(patientId); }
+
     @Override
     public List<Appointment> findByDoctorId(Integer doctorId) { return appointmentRepository.findByDoctorId(doctorId); }
 

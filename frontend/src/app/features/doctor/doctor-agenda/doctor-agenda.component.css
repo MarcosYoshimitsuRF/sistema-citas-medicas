@@ -149,3 +149,96 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ---  EL MODAL --- */
+
+.details-section {
+  margin-bottom: 20px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #e9ecef;
+}
+.details-section:last-child {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.details-section h4 {
+  font-size: 16px;
+  font-weight: 600;
+  color: #555;
+  margin-top: 0;
+  margin-bottom: 15px;
+}
+
+/* Estilos para la info del paciente en el modal */
+.patient-info-modal {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.patient-avatar.small {
+  width: 50px;
+  height: 50px;
+  font-size: 18px;
+}
+
+.patient-details .patient-name {
+  font-size: 18px;
+  font-weight: 600;
+  display: block;
+}
+.patient-details .patient-email {
+  font-size: 14px;
+  color: #888;
+  display: block;
+}
+
+/* Estilos para los detalles de la cita en el modal */
+.appointment-details-modal {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.appointment-details-modal span {
+  font-size: 15px;
+}
+
+/* Estilos para los botones de acción de estado */
+.status-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.btn-status {
+  width: 100%;
+  padding: 12px;
+  font-size: 15px;
+  font-weight: 500;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.btn-status:hover {
+  opacity: 0.85;
+}
+
+.btn-status.confirm {
+  background-color: #17a2b8; /* Cyan */
+  color: white;
+}
+
+.btn-status.complete {
+  background-color: #e7f3ff; /* Azul claro */
+  color: #007bff;
+}
+
+.btn-status.cancel {
+  background-color: #f8d7da; /* Rojo claro */
+  color: #721c24;
+}

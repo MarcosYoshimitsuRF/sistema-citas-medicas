@@ -25,6 +25,10 @@ export class AppointmentService {
     return this.http.post<Appointment>(this.apiUrl, appointmentData);
   }
 
+  updateAppointment(appointment: Appointment): Observable<Appointment> {
+    return this.http.put<Appointment>(`${this.apiUrl}/${appointment.id}`, appointment);
+  }
+
   cancelAppointment(appointmentId: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${appointmentId}`);
   }

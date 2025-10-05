@@ -26,4 +26,10 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Intege
      * @return Una lista de citas agendadas para ese doctor y esa fecha.
      */
     List<Appointment> findByDoctorIdAndDate(Integer doctorId, LocalDate date);
+
+    /**
+     * Busca una cita por doctor, fecha y hora, excluyendo un ID específico.
+     * @return Un Optional que contendrá la cita conflictiva si existe.
+     */
+    Optional<Appointment> findByDoctorIdAndDateAndTimeAndIdNot(Integer doctorId, LocalDate date, LocalTime time, Integer id);
 }
