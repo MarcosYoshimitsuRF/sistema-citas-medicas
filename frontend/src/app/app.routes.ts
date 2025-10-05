@@ -13,7 +13,7 @@ import { DoctorAgendaComponent } from './features/doctor/doctor-agenda/doctor-ag
 import { AdminLayoutComponent } from './features/admin/admin-layout/admin-layout.component';
 import { AdminDashboardComponent } from './features/admin/admin-dashboard/admin-dashboard.component';
 import { SpecialtyManagementComponent } from './features/admin/specialty-management/specialty-management.component';
-import { DoctorManagementComponent } from './features/admin/doctor-management/doctor-management';
+import { DoctorManagementComponent } from './features/admin/doctor-management/doctor-management.component';
 
 
 
