@@ -8,7 +8,7 @@ import { SearchDoctorsComponent } from './features/patient/new-appointment-flow/
 import { SelectScheduleComponent } from './features/patient/new-appointment-flow/select-schedule/select-schedule.component';
 import { AppointmentHistoryComponent } from './features/patient/appointment-history/appointment-history.component'; 
 import { DoctorLayoutComponent } from './features/doctor/doctor-layout/doctor-layout.component';
-import { ScheduleManagementComponent } from './features/doctor/schedule-management/schedule-management';
+import { ScheduleManagementComponent } from './features/doctor/schedule-management/schedule-management.component';
 import { DoctorAgendaComponent } from './features/doctor/doctor-agenda/doctor-agenda.component';
 
 

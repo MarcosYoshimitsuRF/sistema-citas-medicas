@@ -41,4 +41,18 @@ export class CatalogService {
   getSchedulesByDoctorId(doctorId: number): Observable<Schedule[]> {
     return this.http.get<Schedule[]>(`${this.apiUrl}/schedules/doctor/${doctorId}`);
   }
+
+  /**
+   * Envía un nuevo horario al backend para ser creado.
+   */
+  createSchedule(scheduleData: any): Observable<Schedule> {
+    return this.http.post<Schedule>(`${this.apiUrl}/schedules`, scheduleData);
+  }
+
+  /**
+   * Envía una petición para eliminar un horario por su ID.
+   */
+  deleteSchedule(scheduleId: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/schedules/${scheduleId}`);
+  }
 }
