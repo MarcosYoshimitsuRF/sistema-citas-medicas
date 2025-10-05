@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import com.cibertec.authservice.service.KafkaProducerService;
 
 
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
@@ -63,5 +64,10 @@ public class UserServiceImpl implements UserService {
     @Override
     public Optional<User> findById(Integer id) {
         return userRepository.findById(id);
+    }
+
+    @Override
+    public List<User> findAll() {
+        return userRepository.findAll();
     }
 }

@@ -1,10 +1,13 @@
 package com.cibertec.authservice.service;
 
 import com.cibertec.authservice.entity.User;
+
+import java.util.List;
 import java.util.Optional;
 
 public interface UserService {
-    User save(User user);
-    Optional<User> findByUsername(String username);
-    Optional<User> findById(Integer id);
+    User save(User user); // registra un nuevo usuario
+    Optional<User> findByUsername(String username); // busca un usuario por su nombre de usuario
+    Optional<User> findById(Integer id); // busca un usuario por su ID
+    List<User> findAll(); // lista todos los usuarios registrados
 }

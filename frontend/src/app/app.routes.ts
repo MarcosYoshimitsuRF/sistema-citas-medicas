@@ -10,6 +10,8 @@ import { AppointmentHistoryComponent } from './features/patient/appointment-hist
 import { DoctorLayoutComponent } from './features/doctor/doctor-layout/doctor-layout.component';
 import { ScheduleManagementComponent } from './features/doctor/schedule-management/schedule-management.component';
 import { DoctorAgendaComponent } from './features/doctor/doctor-agenda/doctor-agenda.component';
+import { AdminLayoutComponent } from './features/admin/admin-layout/admin-layout.component';
+import { AdminDashboardComponent } from './features/admin/admin-dashboard/admin-dashboard.component';
 
 
 
@@ -72,6 +74,19 @@ export const routes: Routes = [
                 path: 'schedule-management', 
                 component: ScheduleManagementComponent
             }
+        ]
+    },
+
+    {
+        path: 'admin-dashboard',
+        component: AdminLayoutComponent,
+        canActivate: [authGuard],
+        children: [
+            {
+                path: '', 
+                component: AdminDashboardComponent
+            }
+
         ]
     }
 ];

@@ -1,0 +1,96 @@
+:host {
+  font-family: 'Poppins', sans-serif;
+  display: block;
+  background-color: #f8f9fa; /* Un fondo gris claro para el área de contenido */
+  min-height: 100vh;
+}
+
+.admin-layout-container {
+  display: flex;
+}
+
+/* --- Barra Lateral (Sidebar) --- */
+.sidebar {
+  width: 250px;
+  height: 100vh;
+  position: fixed;
+  top: 0;
+  left: 0;
+  background-color: #ffffff;
+  border-right: 1px solid #e9ecef;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 0;
+  box-shadow: 2px 0 5px rgba(0, 0, 0, 0.05);
+}
+
+.sidebar-header {
+  padding: 0 20px 20px 20px;
+  border-bottom: 1px solid #e9ecef;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+  color: #333;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.logo span {
+  background-color: #007bff;
+  color: #fff;
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  margin-right: 8px;
+  font-size: 16px;
+}
+
+/* Navegación del Sidebar */
+.sidebar-nav {
+  flex-grow: 1;
+  margin-top: 20px;
+  padding: 0 15px;
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 15px;
+  margin-bottom: 5px;
+  border-radius: 6px;
+  text-decoration: none;
+  color: #555;
+  font-weight: 500;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.nav-link:hover {
+  background-color: #f0f2f5;
+  color: #007bff;
+}
+
+/* Estilo para el enlace cuando la ruta está activa */
+.nav-link.active {
+  background-color: #e7f3ff; /* Azul claro */
+  color: #007bff;
+  font-weight: 600;
+}
+
+.nav-link svg {
+  flex-shrink: 0;
+}
+
+/* --- Contenido Principal --- */
+.main-content {
+  /* Dejamos un margen a la izquierda del mismo ancho que el sidebar */
+  margin-left: 250px;
+  width: calc(100% - 250px); /* Ocupa el resto del ancho */
+  padding: 20px;
+}
