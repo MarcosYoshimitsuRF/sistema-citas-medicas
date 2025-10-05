@@ -1,7 +1,7 @@
 :host {
   font-family: 'Poppins', sans-serif;
   display: block;
-  background-color: #f8f9fa; /* Un fondo gris claro para el área de contenido */
+  background-color: #f8f9fa;
   min-height: 100vh;
 }
 
@@ -20,12 +20,11 @@
   border-right: 1px solid #e9ecef;
   display: flex;
   flex-direction: column;
-  padding: 20px 0;
   box-shadow: 2px 0 5px rgba(0, 0, 0, 0.05);
 }
 
 .sidebar-header {
-  padding: 0 20px 20px 20px;
+  padding: 20px;
   border-bottom: 1px solid #e9ecef;
 }
 
@@ -51,11 +50,9 @@
   font-size: 16px;
 }
 
-/* Navegación del Sidebar */
 .sidebar-nav {
-  flex-grow: 1;
-  margin-top: 20px;
-  padding: 0 15px;
+  flex-grow: 1; /* Empuja el footer hacia abajo */
+  padding: 15px;
 }
 
 .nav-link {
@@ -76,9 +73,8 @@
   color: #007bff;
 }
 
-/* Estilo para el enlace cuando la ruta está activa */
 .nav-link.active {
-  background-color: #e7f3ff; /* Azul claro */
+  background-color: #e7f3ff;
   color: #007bff;
   font-weight: 600;
 }
@@ -87,10 +83,53 @@
   flex-shrink: 0;
 }
 
+/* --- 1. AÑADIR ESTILOS PARA EL FOOTER DEL SIDEBAR --- */
+.sidebar-footer {
+  padding: 15px 20px;
+  border-top: 1px solid #e9ecef;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.user-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.user-name {
+  font-weight: 600;
+  font-size: 14px;
+  color: #333;
+}
+
+.user-role {
+  font-size: 12px;
+  color: #888;
+}
+
+.logout-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #6c757d;
+  padding: 5px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.logout-btn:hover {
+  background-color: #f8d7da;
+  color: #721c24;
+}
+
+
 /* --- Contenido Principal --- */
 .main-content {
-  /* Dejamos un margen a la izquierda del mismo ancho que el sidebar */
   margin-left: 250px;
-  width: calc(100% - 250px); /* Ocupa el resto del ancho */
+  width: calc(100% - 250px);
   padding: 20px;
 }

@@ -4,6 +4,7 @@ import { Observable, tap } from 'rxjs';
 import { AuthResponse } from '../../shared/models/auth.model'; // Crearemos este modelo más tarde
 import { jwtDecode } from 'jwt-decode';
 import { PatientInfo } from '../../shared/models/patient-info.model';
+import { User } from '../../shared/models/user.model';
 
 @Injectable({
   providedIn: 'root'
@@ -33,6 +34,13 @@ export class AuthService {
    */
   register(userData: any): Observable<any> {
     return this.http.post(`${this.apiUrl}/register`, userData);
+  }
+
+  /**
+   * Obtenemos una lista de todos los usuarios del sistema (requiere rol ADMIN).
+   */
+  getUsers(): Observable<User[]> {
+    return this.http.get<User[]>(`${this.apiUrl}/users`);
   }
 
   /**

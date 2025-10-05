@@ -48,9 +48,9 @@ export class LoginComponent implements OnInit {
         
         const userDetails = this.authService.getUserDetails();
         if (userDetails && userDetails.roles) {
-          if (userDetails.roles.includes('ADMIN')) {
+          if (userDetails.roles.includes('ROLE_ADMIN')) {
             this.router.navigate(['/admin-dashboard']);
-          } else if (userDetails.roles.includes('MEDICO')) {
+          } else if (userDetails.roles.includes('ROLE_MEDICO')) {
             this.router.navigate(['/doctor-dashboard']);
           } else {
             this.router.navigate(['/patient-dashboard']);

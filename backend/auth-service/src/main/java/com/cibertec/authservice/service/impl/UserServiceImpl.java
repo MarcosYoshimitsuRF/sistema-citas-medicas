@@ -27,7 +27,7 @@ public class UserServiceImpl implements UserService {
     @Autowired
     private PasswordEncoder passwordEncoder;
     @Autowired
-    private KafkaProducerService kafkaProducerService; // <-- CAMBIAR KafkaTemplate por este servicio
+    private KafkaProducerService kafkaProducerService;
 
     @Override
     public User save(User user) {
@@ -38,8 +38,8 @@ public class UserServiceImpl implements UserService {
         String encodedPassword = passwordEncoder.encode(user.getPassword());
         user.setPassword(encodedPassword);
 
-        Role patientRole = roleRepository.findByName("PACIENTE")
-                .orElseThrow(() -> new RuntimeException("Error: Rol 'PACIENTE' no encontrado."));
+        Role patientRole = roleRepository.findByName("ROLE_PACIENTE")
+                .orElseThrow(() -> new RuntimeException("Error: Rol 'ROLE_PACIENTE' no encontrado."));
         user.setRoles(Set.of(patientRole));
 
         user.setEnabled(true);
@@ -51,7 +51,7 @@ public class UserServiceImpl implements UserService {
 
         // Llamamos al nuevo servicio asíncrono
         String auditMessage = String.format("Nuevo usuario registrado: ID=%d, Username=%s", newUser.getId(), newUser.getUsername());
-        kafkaProducerService.sendUserRegistrationEvent(auditMessage); // <-- USAR EL NUEVO SERVICIO
+        kafkaProducerService.sendUserRegistrationEvent(auditMessage);
 
         return newUser;
     }

@@ -34,6 +34,12 @@ public class AppointmentController {
         return ResponseEntity.ok(appointmentService.findByDoctorIdAndDate(doctorId, date));
     }
 
+    @GetMapping("/by-date")
+    public ResponseEntity<List<Appointment>> getAppointmentsByDate(
+            @RequestParam("date") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
+        return ResponseEntity.ok(appointmentService.findByDate(date));
+    }
+
     @GetMapping
     public ResponseEntity<List<Appointment>> listAll() {
         return ResponseEntity.ok(appointmentService.findAll());

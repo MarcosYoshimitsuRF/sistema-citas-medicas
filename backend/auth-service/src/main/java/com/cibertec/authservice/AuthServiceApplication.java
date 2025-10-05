@@ -23,16 +23,16 @@ public class AuthServiceApplication {
 	@Bean
 	CommandLineRunner run(RoleRepository roleRepository, UserRepository userRepository, PasswordEncoder passwordEncoder) {
 		return args -> {
-			if (roleRepository.findByName("ADMIN").isPresent()) {
+			if (roleRepository.findByName("ROLE_ADMIN").isPresent()) {
 				return;
 			}
 
-			// --- Creamos Roles ---
-			Role adminRole = roleRepository.save(new Role(null, "ADMIN"));
-			Role doctorRole = roleRepository.save(new Role(null, "MEDICO"));
-			roleRepository.save(new Role(null, "PACIENTE"));
 
-			// --- Creamos Usuario Administrador  ---
+			Role adminRole = roleRepository.save(new Role(null, "ROLE_ADMIN"));
+			Role doctorRole = roleRepository.save(new Role(null, "ROLE_MEDICO"));
+			roleRepository.save(new Role(null, "ROLE_PACIENTE"));
+
+			// --- Creamos Usuario Administrador ---
 			User adminUser = User.builder()
 					.username("admin@cibertec.pe")
 					.password(passwordEncoder.encode("admin123"))

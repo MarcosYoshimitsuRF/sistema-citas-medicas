@@ -16,20 +16,22 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Intege
     List<Appointment> findByDoctorId(Integer doctorId);// Listar citas por doctor
 
     /**
-     * Busca una cita específica por doctor, fecha y hora para evitar duplicados.
-     * @return Un Optional que contendrá la cita si ya existe una con esos datos.
+     * Buscamos una cita específica por doctor, fecha y hora para evitar duplicados.
      */
     Optional<Appointment> findByDoctorIdAndDateAndTime(Integer doctorId, LocalDate date, LocalTime time);
 
     /**
-     * Busca todas las citas de un doctor en una fecha específica.
-     * @return Una lista de citas agendadas para ese doctor y esa fecha.
+     * Buscamos todas las citas de un doctor en una fecha específica.
      */
     List<Appointment> findByDoctorIdAndDate(Integer doctorId, LocalDate date);
 
     /**
-     * Busca una cita por doctor, fecha y hora, excluyendo un ID específico.
-     * @return Un Optional que contendrá la cita conflictiva si existe.
+     * Buscamos una cita por doctor, fecha y hora, excluyendo un ID específico.
      */
     Optional<Appointment> findByDoctorIdAndDateAndTimeAndIdNot(Integer doctorId, LocalDate date, LocalTime time, Integer id);
+
+    /**
+     * Buscamos todas las citas en una fecha específica.
+     */
+    List<Appointment> findByDate(LocalDate date);
 }

@@ -19,4 +19,7 @@ public interface AppointmentService {
 
     //Calculamos los intervalos de tiempo realmente disponibles para un doctor en una fecha específica.
     List<String> findAvailableTimeSlots(Integer doctorId, LocalDate date);
+
+    //Buscamos todas las citas en una fecha específica.
+    List<Appointment> findByDate(LocalDate date);
 }
