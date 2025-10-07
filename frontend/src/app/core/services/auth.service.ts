@@ -35,6 +35,13 @@ export class AuthService {
   }
 
   /**
+   * Enviamos los datos de un nuevo médico para su registro. (Usado por ADMIN)
+   */
+  registerDoctor(doctorData: any): Observable<User> {
+    return this.http.post<User>(`${this.apiUrl}/register/doctor`, doctorData);
+  }
+
+  /**
    * Obtenemos una lista de todos los usuarios del sistema (requiere rol ADMIN).
    */
   getUsers(): Observable<User[]> {

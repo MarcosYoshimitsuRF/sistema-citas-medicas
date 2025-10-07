@@ -27,6 +27,9 @@ public class Doctor {
     @Column(length = 100, unique = true, nullable = false)
     private String email;
 
+    @Column(name = "user_id", unique = true, nullable = false)
+    private Long userId;
+
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "specialty_id", nullable = false)
     private Specialty specialty;

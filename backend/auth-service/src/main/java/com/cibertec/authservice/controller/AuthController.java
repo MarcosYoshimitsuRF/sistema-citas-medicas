@@ -1,6 +1,7 @@
 package com.cibertec.authservice.controller;
 
 import com.cibertec.authservice.dto.AuthResponse;
+import com.cibertec.authservice.dto.DoctorRegistrationRequest;
 import com.cibertec.authservice.dto.LoginRequest;
 import com.cibertec.authservice.entity.User;
 import com.cibertec.authservice.service.JwtService;
@@ -44,5 +45,11 @@ public class AuthController {
         UserDetails userDetails = (UserDetails) authentication.getPrincipal();
         String token = jwtService.generateToken(userDetails);
         return ResponseEntity.ok(new AuthResponse(token));
+    }
+
+    @PostMapping("/register/doctor")
+    public ResponseEntity<User> registerDoctor(@RequestBody DoctorRegistrationRequest request) {
+        User newDoctorUser = userService.saveDoctor(request);
+        return new ResponseEntity<>(newDoctorUser, HttpStatus.CREATED);
     }
 }

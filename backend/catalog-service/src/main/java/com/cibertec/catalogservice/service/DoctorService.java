@@ -1,6 +1,7 @@
 package com.cibertec.catalogservice.service;
 
 import com.cibertec.catalogservice.entity.Doctor;
+import com.cibertec.catalogservice.event.DoctorRegistrationEvent;
 
 import java.util.List;
 import java.util.Optional;
@@ -12,4 +13,5 @@ public interface DoctorService {
     void deleteById(Integer id);// eliminar por ID
     List<Doctor> findBySpecialtyId(Integer specialtyId);// buscar por ID de especialidad
     Optional<Doctor> findByEmail(String email);// buscar por email
+    Doctor createDoctorFromEvent(DoctorRegistrationEvent event); // crear doctor a partir de evento
 }

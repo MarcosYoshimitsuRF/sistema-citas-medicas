@@ -7,6 +7,7 @@ import { AlertService } from '../../../core/services/alert.service';
 import { Doctor } from '../../../shared/models/doctor.model';
 import { Specialty } from '../../../shared/models/specialty.model';
 import { ModalComponent } from '../../../shared/components/modal/modal.component';
+import { AuthService } from '../../../core/services/auth.service';
 
 @Component({
   selector: 'app-doctor-management',
@@ -35,19 +36,19 @@ export class DoctorManagementComponent implements OnInit {
   constructor(
     private catalogService: CatalogService,
     private alertService: AlertService,
-    private fb: FormBuilder
+    private fb: FormBuilder,
+    private authService: AuthService
   ) {}
 
   ngOnInit(): void {
-    // Inicializar el formulario para añadir médico
     this.doctorForm = this.fb.group({
       firstName: ['', [Validators.required]],
       lastName: ['', [Validators.required]],
       email: ['', [Validators.required, Validators.email]],
+      password: ['', [Validators.required, Validators.minLength(6)]],
       specialtyId: ['', [Validators.required]]
     });
 
-    //formulario para editar médico
     this.editForm = this.fb.group({
       firstName: ['', [Validators.required]],
       lastName: ['', [Validators.required]],
@@ -55,62 +56,35 @@ export class DoctorManagementComponent implements OnInit {
       specialtyId: ['', [Validators.required]]
     });
 
-    // Cargar la lista de especialidades para el formulario
     this.specialties$ = this.catalogService.getSpecialties();
 
-    // Configurar el observable para que cargue y refresque la lista de médicos
     this.doctors$ = this.refreshDoctors$.pipe(
       switchMap(() => this.catalogService.getDoctors())
     );
   }
 
-  // Método para añadir un nuevo médico
   addDoctor(): void {
     if (this.doctorForm.invalid) {
+      this.doctorForm.markAllAsTouched();
       return;
     }
 
-    // El backend espera el objeto de especialidad completo, no solo el ID.
-    // Creamos un objeto parcial que es suficiente para la creación.
-    const doctorData = {
-      ...this.doctorForm.value,
-      specialty: { id: this.doctorForm.value.specialtyId }
-    };
-    // No necesitamos enviar el specialtyId por separado
-    delete doctorData.specialtyId;
-
-    this.catalogService.createDoctor(doctorData).subscribe({
+    // --- CÓDIGO ACTIVADO ---
+    this.authService.registerDoctor(this.doctorForm.value).subscribe({
       next: () => {
-        this.alertService.success('Médico añadido con éxito.');
+        this.alertService.success('Médico registrado exitosamente. La cuenta y el perfil han sido creados.');
         this.doctorForm.reset();
-        this.refreshDoctors$.next(); // Refrescar la tabla
+        // Forzamos la recarga de la lista de doctores.
+        this.refreshDoctors$.next();
       },
       error: (err) => {
-        console.error('Error al añadir médico:', err);
-        this.alertService.error('Hubo un error al añadir el médico.');
+        this.alertService.error(err.error.message || 'Ocurrió un error al registrar al médico.');
       }
     });
   }
 
-  // Método para eliminar un médico
-  deleteDoctor(doctorId: number): void {
-    if (window.confirm('¿Estás seguro de que deseas eliminar este médico?')) {
-      this.catalogService.deleteDoctor(doctorId).subscribe({
-        next: () => {
-          this.alertService.success('Médico eliminado con éxito.');
-          this.refreshDoctors$.next(); // Refrescar la tabla
-        },
-        error: (err) => {
-          console.error('Error al eliminar médico:', err);
-          this.alertService.error('Hubo un error al eliminar el médico.');
-        }
-      });
-    }
-  }
-
   openEditModal(doctor: Doctor): void {
     this.doctorToEdit = doctor;
-    // Llenar el formulario de edición con los datos actuales del médico
     this.editForm.patchValue({
       firstName: doctor.firstName,
       lastName: doctor.lastName,
