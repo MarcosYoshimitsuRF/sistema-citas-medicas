@@ -42,6 +42,28 @@ public class DoctorServiceImpl implements DoctorService {
     }
 
     @Override
+    public Optional<Doctor> update(Integer id, Doctor doctorDetails) {
+        return doctorRepository.findById(id)
+                .map(existingDoctor -> {
+                    //Cargamos la especialidad nueva
+                    Specialty specialty = specialtyRepository.findById(doctorDetails.getSpecialty().getId())
+                            .orElseThrow(() -> new EntityNotFoundException("Especialidad no encontrada con id: " + doctorDetails.getSpecialty().getId()));
+
+                    // Actualizamos solo los campos del formulario
+                    existingDoctor.setFirstName(doctorDetails.getFirstName());
+                    existingDoctor.setLastName(doctorDetails.getLastName());
+                    existingDoctor.setEmail(doctorDetails.getEmail());
+                    existingDoctor.setSpecialty(specialty);
+
+                    // El 'userId' original de 'existingDoctor' se preserva automáticamente.
+                    logger.info("Actualizando doctor con ID: {}. El userId {} se preserva.", id, existingDoctor.getUserId());
+
+                    //Guardamos la entidad actualizada
+                    return doctorRepository.save(existingDoctor);
+                });
+    }
+
+    @Override
     public void deleteById(Integer id) {
         doctorRepository.deleteById(id);
     }

@@ -55,13 +55,9 @@ public class DoctorController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Doctor> update(@PathVariable("id") Integer id, @RequestBody Doctor doctor) {
-        return doctorService.findById(id)
-                .map(existingDoctor -> {
-                    doctor.setId(id);
-                    Doctor updatedDoctor = doctorService.save(doctor);
-                    return ResponseEntity.ok(updatedDoctor);
-                })
+    public ResponseEntity<Doctor> update(@PathVariable("id") Integer id, @RequestBody Doctor doctorDetails) {
+        return doctorService.update(id, doctorDetails)
+                .map(updatedDoctor -> ResponseEntity.ok(updatedDoctor))
                 .orElse(ResponseEntity.notFound().build());
     }
 
@@ -74,4 +70,6 @@ public class DoctorController {
                 })
                 .orElse(ResponseEntity.notFound().build());
     }
+
+
 }
