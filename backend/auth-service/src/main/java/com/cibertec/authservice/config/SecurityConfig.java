@@ -1,10 +1,10 @@
 package com.cibertec.authservice.config;
 
 import com.cibertec.authservice.repository.UserRepository;
-import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationProvider;
@@ -22,7 +22,7 @@ import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.web.SecurityFilterChain;
-
+import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 import javax.crypto.spec.SecretKeySpec;
 import java.util.Base64;
 
@@ -31,7 +31,6 @@ public class SecurityConfig {
 
     private final UserRepository userRepository;
 
-    // INYECTAMOS LA CLAVE SECRETA DESDE LAS PROPIEDADES
     @Value("${application.security.jwt.secret-key}")
     private String jwtSecretKey;
 
@@ -39,14 +38,26 @@ public class SecurityConfig {
         this.userRepository = userRepository;
     }
 
+    // CADENA 1: Para la API de Autenticación (Login/Registro) - PÚBLICA
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    @Order(1)
+    public SecurityFilterChain authSecurityFilterChain(HttpSecurity http) throws Exception {
+        http
+                .securityMatcher("/login", "/register")
+                .csrf(csrf -> csrf.disable())
+                .authorizeHttpRequests(auth -> auth.anyRequest().permitAll());
+        return http.build();
+    }
+
+    // CADENA 2: Para el resto de la API (Recursos) - PRIVADA y con JWT
+    @Bean
+    @Order(2)
+    public SecurityFilterChain resourceSecurityFilterChain(HttpSecurity http) throws Exception {
         http
                 .csrf(csrf -> csrf.disable())
                 .oauth2ResourceServer(oauth2 -> oauth2.jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter())))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(authorize -> authorize
-                        .requestMatchers("/login", "/register").permitAll()
                         .requestMatchers(HttpMethod.GET, "/users").hasRole("ADMIN")
                         .requestMatchers("/users/**").authenticated()
                         .anyRequest().authenticated()
@@ -54,14 +65,13 @@ public class SecurityConfig {
         return http.build();
     }
 
+    // --- El resto de los Beans se mantienen igual, son las herramientas que ambas cadenas usan ---
+
     @Bean
     public JwtAuthenticationConverter jwtAuthenticationConverter() {
         JwtGrantedAuthoritiesConverter grantedAuthoritiesConverter = new JwtGrantedAuthoritiesConverter();
-        // Indicar que no añada el prefijo "SCOPE_" por defecto
         grantedAuthoritiesConverter.setAuthorityPrefix("");
-        // Indicar que busque los roles en nuestro claim "roles"
         grantedAuthoritiesConverter.setAuthoritiesClaimName("roles");
-
         JwtAuthenticationConverter jwtAuthenticationConverter = new JwtAuthenticationConverter();
         jwtAuthenticationConverter.setJwtGrantedAuthoritiesConverter(grantedAuthoritiesConverter);
         return jwtAuthenticationConverter;
@@ -73,7 +83,6 @@ public class SecurityConfig {
         SecretKeySpec secretKey = new SecretKeySpec(keyBytes, "HmacSHA256");
         return NimbusJwtDecoder.withSecretKey(secretKey).build();
     }
-
 
     @Bean
     public AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
