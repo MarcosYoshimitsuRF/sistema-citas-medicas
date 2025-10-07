@@ -31,7 +31,6 @@ public interface CatalogClient {
     @GetMapping("/schedules/doctor/{doctorId}")
     List<ScheduleDto> findSchedulesByDoctorId(@PathVariable("doctorId") Integer doctorId);
 
-    // --- Métodos de Fallback ---
     default Optional<DoctorDto> fallbackFindDoctorById(Integer id, Throwable t) {
         return Optional.empty();
     }

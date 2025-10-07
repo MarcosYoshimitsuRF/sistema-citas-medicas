@@ -82,17 +82,17 @@ public class DoctorServiceImpl implements DoctorService {
     public Doctor createDoctorFromEvent(DoctorRegistrationEvent event) {
         logger.info("Procesando evento de registro para crear perfil de doctor con userId: {}", event.userId());
 
-        // Paso 1: Verificar idempotencia para no procesar eventos duplicados
+        // verificamos idempotencia para no procesar eventos duplicados
         if (doctorRepository.existsByUserId(event.userId())) {
             logger.warn("Se recibió un evento de registro duplicado para el userId: {}. Se ignora el evento.", event.userId());
             return null; // Salimos para no crear un duplicado
         }
 
-        // Paso 2: Buscar la entidad Specialty
+        // buscamos la entidad Specialty
         Specialty specialty = specialtyRepository.findById(event.specialtyId())
                 .orElseThrow(() -> new EntityNotFoundException("Especialidad no encontrada con id: " + event.specialtyId()));
 
-        // Paso 3: Construir la nueva entidad Doctor usando el patrón Builder de la entidad
+        // Construimos la nueva entidad Doctor usando el patrón Builder de la entidad
         Doctor newDoctor = Doctor.builder()
                 .userId(event.userId())
                 .firstName(event.firstName())
@@ -101,7 +101,7 @@ public class DoctorServiceImpl implements DoctorService {
                 .specialty(specialty)
                 .build();
 
-        // Paso 4: Guardar y devolver la nueva entidad
+        // para guardar y devolver la nueva entidad
         Doctor savedDoctor = doctorRepository.save(newDoctor);
         logger.info("Perfil de doctor creado exitosamente con ID: {} para el userId: {}", savedDoctor.getId(), savedDoctor.getUserId());
         return savedDoctor;

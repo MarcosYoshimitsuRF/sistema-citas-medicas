@@ -32,7 +32,7 @@ public class ScheduleController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    // Versión original que devolvía 204 No Content si la lista estaba vacía
+    // prueba inicial que devolvía 204 No Content si la lista estaba vacía
     /*@GetMapping("/doctor/{doctorId}")
     public ResponseEntity<List<Schedule>> listByDoctorId(@PathVariable("doctorId") Integer doctorId) {
         List<Schedule> schedules = scheduleService.findByDoctorId(doctorId);
