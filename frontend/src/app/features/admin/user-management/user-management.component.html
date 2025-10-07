@@ -1,4 +1,3 @@
-<p>user-management works!</p>
 <div class="container">
   <header class="page-header">
     <h1>Gestión de Usuarios</h1>
@@ -6,12 +5,12 @@
   </header>
 
   <div class="content-card">
-    <div class="filter-bar">
+    <div class="filter-bar" [formGroup]="filterForm">
       <div class="form-group">
-        <input type="text" placeholder="Buscar por nombre o correo...">
+        <input type="text" placeholder="Buscar por nombre o correo..." formControlName="searchTerm">
       </div>
       <div class="form-group">
-        <select>
+        <select formControlName="role">
           <option value="">Filtrar por rol</option>
           <option value="ROLE_ADMIN">Administrador</option>
           <option value="ROLE_MEDICO">Médico</option>
@@ -31,12 +30,20 @@
             <th>Acciones</th>
           </tr>
         </thead>
-        <tbody>
-          <tr>
-            <td>Admin User</td>
-            <td>admin@cibertec.pe</td>
-            <td><span class="role-badge admin">ADMIN</span></td>
-            <td><span class="status-badge active">Activo</span></td>
+        <tbody *ngIf="users$ | async as users; else loading">
+          <tr *ngFor="let user of users">
+            <td>{{ user.firstName }} {{ user.lastName }}</td>
+            <td>{{ user.email }}</td>
+            <td>
+              <span *ngFor="let role of user.roles" class="role-badge" [ngClass]="role.name.replace('ROLE_', '').toLowerCase()">
+                {{ role.name.replace('ROLE_', '') }}
+              </span>
+            </td>
+            <td>
+              <span class="status-badge" [ngClass]="user.enabled ? 'active' : 'inactive'">
+                {{ user.enabled ? 'Activo' : 'Inactivo' }}
+              </span>
+            </td>
             <td>
               <div class="item-actions">
                 <button class="btn-icon edit" title="Editar">
@@ -48,10 +55,15 @@
               </div>
             </td>
           </tr>
-          <tr class="no-items-row">
-            <td colspan="5">No se encontraron usuarios.</td>
+          <tr *ngIf="users.length === 0">
+            <td colspan="5" class="no-items-row">No se encontraron usuarios con los filtros aplicados.</td>
           </tr>
         </tbody>
+        <ng-template #loading>
+            <tbody>
+                <tr><td colspan="5" class="no-items-row">Cargando usuarios...</td></tr>
+            </tbody>
+        </ng-template>
       </table>
     </div>
   </div>
