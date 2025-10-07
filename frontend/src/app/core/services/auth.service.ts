@@ -106,4 +106,8 @@ export class AuthService {
   getUserById(id: number): Observable<PatientInfo> {
     return this.http.get<PatientInfo>(`${this.apiUrl}/users/${id}`);
   }
+
+  updateUser(id: number, userData: { firstName: string, lastName: string, email: string }): Observable<User> {
+    return this.http.put<User>(`${this.apiUrl}/users/${id}`, userData);
+  }
 }

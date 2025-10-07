@@ -1,15 +1,17 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
-import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { Observable, combineLatest, map, startWith } from 'rxjs';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { BehaviorSubject, Observable, combineLatest, map, startWith, switchMap } from 'rxjs';
 import { AuthService } from '../../../core/services/auth.service';
+import { AlertService } from '../../../core/services/alert.service';
 import { User } from '../../../shared/models/user.model';
 import { Role } from '../../../shared/models/role.model';
+import { ModalComponent } from '../../../shared/components/modal/modal.component';
 
 @Component({
   selector: 'app-user-management',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, ModalComponent],
   templateUrl: './user-management.component.html',
   styleUrls: ['./user-management.component.css']
 })
@@ -17,32 +19,44 @@ export class UserManagementComponent implements OnInit {
 
   users$!: Observable<User[]>;
   filterForm!: FormGroup;
+  editForm!: FormGroup;
+
+  private refreshUsers$ = new BehaviorSubject<void>(undefined);
+
+  // Propiedades para el modal de edición
+  isEditModalVisible = false;
+  userToEdit: User | null = null;
 
   constructor(
     private authService: AuthService,
+    private alertService: AlertService,
     private fb: FormBuilder
   ) {}
 
   ngOnInit(): void {
-    // 1. Inicializar el formulario de filtros
     this.filterForm = this.fb.group({
       searchTerm: [''],
       role: ['']
     });
 
-    // 2. Obtener la lista original de usuarios
-    const initialUsers$ = this.authService.getUsers();
+    // Formulario para el modal de edición
+    this.editForm = this.fb.group({
+      firstName: ['', [Validators.required]],
+      lastName: ['', [Validators.required]],
+      email: ['', [Validators.required, Validators.email]]
+    });
 
-    // 3. Obtener los observables para los cambios en los filtros
+    // Observable para la lista de usuarios con filtros
+    const initialUsers$ = this.refreshUsers$.pipe(
+      switchMap(() => this.authService.getUsers())
+    );
+    
     const searchTerm$ = this.filterForm.get('searchTerm')!.valueChanges.pipe(startWith(''));
     const role$ = this.filterForm.get('role')!.valueChanges.pipe(startWith(''));
 
-    // 4. Combinar todo para crear la lista de usuarios filtrada
     this.users$ = combineLatest([initialUsers$, searchTerm$, role$]).pipe(
       map(([users, searchTerm, role]) => {
         let filteredUsers = users;
-
-        // Filtrar por término de búsqueda (nombre, apellido o email)
         if (searchTerm) {
           filteredUsers = filteredUsers.filter(user =>
             user.firstName.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -50,25 +64,54 @@ export class UserManagementComponent implements OnInit {
             user.email.toLowerCase().includes(searchTerm.toLowerCase())
           );
         }
-
-        // Filtrar por rol
         if (role) {
           filteredUsers = filteredUsers.filter(user =>
             user.roles.some(userRole => userRole.name === role)
           );
         }
-
         return filteredUsers;
       })
     );
   }
 
+  // --- EDICIÓN ---
+  openEditModal(user: User): void {
+    this.userToEdit = user;
+    this.editForm.patchValue({
+      firstName: user.firstName,
+      lastName: user.lastName,
+      email: user.email
+    });
+    this.isEditModalVisible = true;
+  }
+
+  closeEditModal(): void {
+    this.isEditModalVisible = false;
+    this.userToEdit = null;
+    this.editForm.reset();
+  }
+
+  onUpdateUser(): void {
+    if (this.editForm.invalid || !this.userToEdit) return;
+
+    const updatedData = {
+      firstName: this.editForm.value.firstName,
+      lastName: this.editForm.value.lastName,
+      email: this.editForm.value.email
+    };
+
+    this.authService.updateUser(this.userToEdit.id, updatedData).subscribe({
+      next: () => {
+        this.alertService.success('Usuario actualizado con éxito.');
+        this.closeEditModal();
+        this.refreshUsers$.next(); // para refrescar la tabla
+      },
+      error: (err) => this.alertService.error('Hubo un error al actualizar el usuario.')
+    });
+  }
+
   formatRoles(roles: Role[]): string {
-    if (!roles || roles.length === 0) {
-      return 'N/A';
-    }
-    return roles
-      .map(role => role.name.replace('ROLE_', ''))
-      .join(', ');
+    if (!roles || roles.length === 0) return 'N/A';
+    return roles.map(role => role.name.replace('ROLE_', '')).join(', ');
   }
 }

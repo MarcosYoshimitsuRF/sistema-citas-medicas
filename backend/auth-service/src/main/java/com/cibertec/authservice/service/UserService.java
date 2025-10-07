@@ -1,5 +1,6 @@
 package com.cibertec.authservice.service;
 
+import com.cibertec.authservice.dto.UserUpdateDto;
 import com.cibertec.authservice.entity.User;
 
 import java.util.List;
@@ -10,4 +11,5 @@ public interface UserService {
     Optional<User> findByUsername(String username); // busca un usuario por su nombre de usuario
     Optional<User> findById(Integer id); // busca un usuario por su ID
     List<User> findAll(); // lista todos los usuarios registrados
+    Optional<User> update(Integer id, UserUpdateDto userUpdateDto); // actualiza los datos de un usuario existente
 }

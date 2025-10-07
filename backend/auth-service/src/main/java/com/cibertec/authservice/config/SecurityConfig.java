@@ -65,7 +65,6 @@ public class SecurityConfig {
         return http.build();
     }
 
-    // --- El resto de los Beans se mantienen igual, son las herramientas que ambas cadenas usan ---
 
     @Bean
     public JwtAuthenticationConverter jwtAuthenticationConverter() {

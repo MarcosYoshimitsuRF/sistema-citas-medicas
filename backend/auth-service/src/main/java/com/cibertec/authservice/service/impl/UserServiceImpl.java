@@ -1,5 +1,6 @@
 package com.cibertec.authservice.service.impl;
 
+import com.cibertec.authservice.dto.UserUpdateDto;
 import com.cibertec.authservice.entity.Role;
 import com.cibertec.authservice.entity.User;
 import com.cibertec.authservice.exception.UserAlreadyExistsException;
@@ -69,5 +70,17 @@ public class UserServiceImpl implements UserService {
     @Override
     public List<User> findAll() {
         return userRepository.findAll();
+    }
+
+    @Override
+    public Optional<User> update(Integer id, UserUpdateDto userUpdateDto) {
+        return userRepository.findById(id).map(user -> {
+            user.setFirstName(userUpdateDto.firstName());
+            user.setLastName(userUpdateDto.lastName());
+            user.setEmail(userUpdateDto.email());
+            // Actualizamos también el username para mantener la consistencia
+            user.setUsername(userUpdateDto.email());
+            return userRepository.save(user);
+        });
     }
 }

@@ -134,3 +134,31 @@
   padding: 20px;
   color: #6c757d;
 }
+
+/* --- Botones --- */
+.btn-primary, .btn-secondary {
+  padding: 10px 20px;
+  font-size: 14px;
+  border-radius: 6px;
+  margin-left: 10px;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.btn-primary {
+  background-color: #007bff;
+  color: white;
+}
+
+.btn-primary:hover {
+  background-color: #0056b3;
+}
+
+.btn-secondary {
+  background-color: #dd1313;
+  color: white;
+}
+.btn-secondary:hover {
+  background-color: #a91331;
+}
