@@ -1,5 +1,6 @@
 package com.cibertec.authservice.controller;
 
+import com.cibertec.authservice.dto.UserStatusUpdateDto;
 import com.cibertec.authservice.dto.UserUpdateDto;
 import com.cibertec.authservice.entity.User;
 import com.cibertec.authservice.service.UserService;
@@ -33,6 +34,13 @@ public class UserController {
     @PutMapping("/{id}")
     public ResponseEntity<User> update(@PathVariable Integer id, @RequestBody UserUpdateDto userUpdateDto) {
         return userService.update(id, userUpdateDto)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    @PatchMapping("/{id}/status")
+    public ResponseEntity<User> updateStatus(@PathVariable Integer id, @RequestBody UserStatusUpdateDto userStatusUpdateDto) {
+        return userService.updateStatus(id, userStatusUpdateDto)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }

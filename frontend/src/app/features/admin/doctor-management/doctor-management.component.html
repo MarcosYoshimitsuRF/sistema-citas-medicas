@@ -77,7 +77,36 @@
 </div>
 
 <app-modal [isVisible]="isEditModalVisible" (close)="closeEditModal()">
-    </app-modal>
+  <h2 modal-title>Editar Médico</h2>
+  <div modal-body>
+    <form [formGroup]="editForm" (ngSubmit)="onUpdateDoctor()">
+      <div class="form-group">
+        <label for="edit-firstName">Nombre(s)</label>
+        <input id="edit-firstName" type="text" formControlName="firstName">
+      </div>
+      <div class="form-group">
+        <label for="edit-lastName">Apellido(s)</label>
+        <input id="edit-lastName" type="text" formControlName="lastName">
+      </div>
+      <div class="form-group">
+        <label for="edit-email">Correo Electrónico</label>
+        <input id="edit-email" type="email" formControlName="email">
+      </div>
+      <div class="form-group">
+        <label for="edit-specialty">Especialidad</label>
+        <select id="edit-specialty" formControlName="specialtyId">
+          <option *ngFor="let specialty of specialties$ | async" [value]="specialty.id">
+            {{ specialty.name }}
+          </option>
+        </select>
+      </div>
+    </form>
+  </div>
+  <div modal-footer>
+    <button class="btn-secondary" (click)="closeEditModal()">Cancelar</button>
+    <button class="btn-primary" (click)="onUpdateDoctor()" [disabled]="editForm.invalid">Guardar Cambios</button>
+  </div>
+</app-modal>
 
 <app-modal [isVisible]="isDeleteModalVisible" (close)="closeDeleteModal()">
     <h2 modal-title>Confirmar Eliminación</h2>

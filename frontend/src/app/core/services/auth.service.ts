@@ -18,7 +18,6 @@ export class AuthService {
 
   /**
    * Enviamos las credenciales al backend para iniciar sesión.
-   * @param credentials Objeto con username y password.
    * @returns Un Observable con la respuesta del backend, que incluye el token.
    */
   login(credentials: any): Observable<AuthResponse> {
@@ -29,7 +28,6 @@ export class AuthService {
 
   /**
    * Enviamos los datos de un nuevo usuario para su registro.
-   * @param userData Objeto con los datos del nuevo paciente.
    * @returns Un Observable con el usuario creado.
    */
   register(userData: any): Observable<any> {
@@ -99,8 +97,7 @@ export class AuthService {
   }
 
   /**
-   * Obtiene los detalles de un usuario por su ID.
-   * @param id El ID del usuario a buscar.
+   * Obtenemos los detalles de un usuario por su ID.
    * @returns Un Observable con los datos del usuario de tipo PatientInfo.
    */
   getUserById(id: number): Observable<PatientInfo> {
@@ -109,5 +106,12 @@ export class AuthService {
 
   updateUser(id: number, userData: { firstName: string, lastName: string, email: string }): Observable<User> {
     return this.http.put<User>(`${this.apiUrl}/users/${id}`, userData);
+  }
+
+  /**
+   * actualizamos el estado (habilitado/deshabilitado) de un usuario por su ID.
+   */
+  updateUserStatus(id: number, status: { enabled: boolean }): Observable<User> {
+    return this.http.patch<User>(`${this.apiUrl}/users/${id}/status`, status);
   }
 }

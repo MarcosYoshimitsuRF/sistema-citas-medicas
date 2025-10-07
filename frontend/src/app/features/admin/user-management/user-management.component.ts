@@ -27,6 +27,10 @@ export class UserManagementComponent implements OnInit {
   isEditModalVisible = false;
   userToEdit: User | null = null;
 
+  // Propiedades para el modal de desactivación
+  isDeleteModalVisible = false;
+  userToDeactivate: User | null = null;
+
   constructor(
     private authService: AuthService,
     private alertService: AlertService,
@@ -107,6 +111,35 @@ export class UserManagementComponent implements OnInit {
         this.refreshUsers$.next(); // para refrescar la tabla
       },
       error: (err) => this.alertService.error('Hubo un error al actualizar el usuario.')
+    });
+  }
+
+  // ---  DESACTIVACIÓN ---
+  openDeleteModal(user: User): void {
+    this.userToDeactivate = user;
+    this.isDeleteModalVisible = true;
+  }
+
+  closeDeleteModal(): void {
+    this.isDeleteModalVisible = false;
+    this.userToDeactivate = null;
+  }
+
+  confirmDeactivation(): void {
+    if (!this.userToDeactivate) return;
+
+    const newStatus = !this.userToDeactivate.enabled; // Invertir el estado actual
+
+    this.authService.updateUserStatus(this.userToDeactivate.id, { enabled: newStatus }).subscribe({
+      next: () => {
+        this.alertService.success(`Usuario ${newStatus ? 'activado' : 'desactivado'} con éxito.`);
+        this.closeDeleteModal();
+        this.refreshUsers$.next();
+      },
+      error: (err) => {
+        this.alertService.error('Hubo un error al cambiar el estado del usuario.');
+        this.closeDeleteModal();
+      }
     });
   }
 

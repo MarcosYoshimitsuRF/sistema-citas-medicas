@@ -1,5 +1,6 @@
 package com.cibertec.authservice.service.impl;
 
+import com.cibertec.authservice.dto.UserStatusUpdateDto;
 import com.cibertec.authservice.dto.UserUpdateDto;
 import com.cibertec.authservice.entity.Role;
 import com.cibertec.authservice.entity.User;
@@ -83,4 +84,14 @@ public class UserServiceImpl implements UserService {
             return userRepository.save(user);
         });
     }
+
+    @Override
+    public Optional<User> updateStatus(Integer id, UserStatusUpdateDto userStatusUpdateDto) {
+        return userRepository.findById(id).map(user -> {
+            user.setEnabled(userStatusUpdateDto.enabled());
+            return userRepository.save(user);
+        });
+    }
+
+
 }
