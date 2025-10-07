@@ -9,6 +9,7 @@ import com.cibertec.catalogservice.service.DoctorService;
 import jakarta.persistence.EntityNotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -19,43 +20,11 @@ public class DoctorServiceImpl implements DoctorService {
 
     private static final Logger logger = LoggerFactory.getLogger(DoctorServiceImpl.class);
 
-    private final DoctorRepository doctorRepository;
-    private final SpecialtyRepository specialtyRepository;
+    @Autowired
+    private DoctorRepository doctorRepository;
 
-    public DoctorServiceImpl(DoctorRepository doctorRepository, SpecialtyRepository specialtyRepository) {
-        this.doctorRepository = doctorRepository;
-        this.specialtyRepository = specialtyRepository;
-    }
-
-    @Override
-    public Doctor createDoctorFromEvent(DoctorRegistrationEvent event) {
-        logger.info("Procesando evento de registro para crear perfil de doctor con userId: {}", event.userId());
-
-        // Verificamos idempotencia para no procesar eventos duplicados
-        if (doctorRepository.existsByUserId(event.userId())) {
-            logger.warn("Se recibió un evento de registro duplicado para el userId: {}. Se ignora el evento.", event.userId());
-            return null; // Salimos para no crear un duplicado
-        }
-
-        // Buscamos la entidad Specialty
-        Specialty specialty = specialtyRepository.findById(event.specialtyId())
-                .orElseThrow(() -> new EntityNotFoundException("Especialidad no encontrada con id: " + event.specialtyId() + " para el evento del userId: " + event.userId()));
-
-        //Construimos la nueva entidad Doctor
-        Doctor newDoctor = Doctor.builder()
-                .userId(event.userId())
-                .firstName(event.firstName())
-                .lastName(event.lastName())
-                .email(event.email())
-                .specialty(specialty)
-                .build();
-
-        // Guardamos y devolvemos la nueva entidad
-        Doctor savedDoctor = doctorRepository.save(newDoctor);
-        logger.info("Perfil de doctor creado exitosamente con ID: {} para el userId: {}", savedDoctor.getId(), savedDoctor.getUserId());
-        return savedDoctor;
-    }
-
+    @Autowired
+    private SpecialtyRepository specialtyRepository;
 
     @Override
     public List<Doctor> findAll() {
@@ -85,5 +54,34 @@ public class DoctorServiceImpl implements DoctorService {
     @Override
     public Optional<Doctor> findByEmail(String email) {
         return doctorRepository.findByEmail(email);
+    }
+
+    @Override
+    public Doctor createDoctorFromEvent(DoctorRegistrationEvent event) {
+        logger.info("Procesando evento de registro para crear perfil de doctor con userId: {}", event.userId());
+
+        // Paso 1: Verificar idempotencia para no procesar eventos duplicados
+        if (doctorRepository.existsByUserId(event.userId())) {
+            logger.warn("Se recibió un evento de registro duplicado para el userId: {}. Se ignora el evento.", event.userId());
+            return null; // Salimos para no crear un duplicado
+        }
+
+        // Paso 2: Buscar la entidad Specialty
+        Specialty specialty = specialtyRepository.findById(event.specialtyId())
+                .orElseThrow(() -> new EntityNotFoundException("Especialidad no encontrada con id: " + event.specialtyId()));
+
+        // Paso 3: Construir la nueva entidad Doctor usando el patrón Builder de la entidad
+        Doctor newDoctor = Doctor.builder()
+                .userId(event.userId())
+                .firstName(event.firstName())
+                .lastName(event.lastName())
+                .email(event.email())
+                .specialty(specialty)
+                .build();
+
+        // Paso 4: Guardar y devolver la nueva entidad
+        Doctor savedDoctor = doctorRepository.save(newDoctor);
+        logger.info("Perfil de doctor creado exitosamente con ID: {} para el userId: {}", savedDoctor.getId(), savedDoctor.getUserId());
+        return savedDoctor;
     }
 }

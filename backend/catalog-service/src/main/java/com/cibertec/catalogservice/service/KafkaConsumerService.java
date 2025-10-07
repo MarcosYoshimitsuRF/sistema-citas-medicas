@@ -5,6 +5,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Service;
 
@@ -13,18 +14,16 @@ public class KafkaConsumerService {
 
     private static final Logger logger = LoggerFactory.getLogger(KafkaConsumerService.class);
 
-    private final ObjectMapper objectMapper;
-    private final DoctorService doctorService;
+    @Autowired
+    private ObjectMapper objectMapper;
 
-    public KafkaConsumerService(ObjectMapper objectMapper, DoctorService doctorService) {
-        this.objectMapper = objectMapper;
-        this.doctorService = doctorService;
-    }
+    @Autowired
+    private DoctorService doctorService;
 
     @KafkaListener(topics = "doctor-registration-topic", groupId = "catalog-group")
     public void consumeDoctorRegistrationEvent(String message) {
         try {
-            logger.info("==> Mensaje JSON crudo recibido: {}", message);
+            logger.info("==> Mensaje JSON crudo recibido del topic de registro de doctor: {}", message);
             DoctorRegistrationEvent event = objectMapper.readValue(message, DoctorRegistrationEvent.class);
 
             logger.info("==> Evento deserializado. Procediendo a crear perfil para userId: {}", event.userId());

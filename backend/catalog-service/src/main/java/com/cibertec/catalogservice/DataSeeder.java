@@ -8,6 +8,7 @@ import com.cibertec.catalogservice.repository.ScheduleRepository;
 import com.cibertec.catalogservice.repository.SpecialtyRepository;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
+
 import java.time.LocalTime;
 
 @Component
@@ -30,12 +31,25 @@ public class DataSeeder implements CommandLineRunner {
             Specialty cardiologia = specialtyRepository.save(new Specialty(null, "Cardiología"));
             Specialty pediatria = specialtyRepository.save(new Specialty(null, "Pediatría"));
 
-            // --- 1. ACTUALIZAR CREACIÓN DE DOCTORES CON EMAIL ---
+            // --- CORRECCIÓN: Usar el patrón Builder para crear los doctores ---
             Doctor doctorJuan = doctorRepository.save(
-                    new Doctor(null, "Juan", "Perez", "doctor@cibertec.pe", cardiologia)
+                    Doctor.builder()
+                            .firstName("Juan")
+                            .lastName("Perez")
+                            .email("doctor@cibertec.pe")
+                            .specialty(cardiologia)
+                            .userId(2L) // Asignamos el userId correspondiente del auth-service
+                            .build()
             );
+
             Doctor doctorAna = doctorRepository.save(
-                    new Doctor(null, "Ana", "Gomez", "ana.gomez@cibertec.pe", pediatria)
+                    Doctor.builder()
+                            .firstName("Ana")
+                            .lastName("Gomez")
+                            .email("ana.gomez@cibertec.pe")
+                            .specialty(pediatria)
+                            .userId(3L)
+                            .build()
             );
 
             // Crear Horarios para el Doctor Juan (ID=1)

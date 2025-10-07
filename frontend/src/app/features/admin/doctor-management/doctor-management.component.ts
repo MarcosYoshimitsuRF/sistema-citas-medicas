@@ -72,7 +72,7 @@ export class DoctorManagementComponent implements OnInit {
     // --- CÓDIGO ACTIVADO ---
     this.authService.registerDoctor(this.doctorForm.value).subscribe({
       next: () => {
-        this.alertService.success('Médico registrado exitosamente. La cuenta y el perfil han sido creados.');
+        this.alertService.success('Petición de registro de médico enviada exitosamente.');
         this.doctorForm.reset();
         // Forzamos la recarga de la lista de doctores.
         this.refreshDoctors$.next();
