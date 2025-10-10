@@ -38,12 +38,12 @@ public class SecurityConfig {
         this.userRepository = userRepository;
     }
 
-    // CADENA 1: Para la API de Autenticación (Login/Registro) - PÚBLICA
+    // CADENA 1: Para la API de Autenticación (Login/Registro) y monitoreo - PÚBLICA
     @Bean
     @Order(1)
     public SecurityFilterChain authSecurityFilterChain(HttpSecurity http) throws Exception {
         http
-                .securityMatcher("/login", "/register")
+                .securityMatcher("/login", "/register", "/actuator/**")
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth.anyRequest().permitAll());
         return http.build();
