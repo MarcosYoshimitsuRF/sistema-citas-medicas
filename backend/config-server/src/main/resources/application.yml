@@ -8,11 +8,8 @@ spring:
     config:
       server:
         git:
-          uri: https://github.com/MarcosYoshimitsuRF/config-repo.git # �IMPORTANTE! Cambia esta URL
+          uri: https://github.com/MarcosYoshimitsuRF/config-repo.git
           default-label: main
-          # En caso de que tu repositorio sea privado, descomenta y usa estas l�neas:
-          # username: tu-usuario-github
-          # password: '{cipher}tu-token-de-acceso-cifrado'
 
 eureka:
   client:
